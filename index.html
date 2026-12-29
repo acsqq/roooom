@@ -12,7 +12,8 @@ canvas{display:block;touch-action:none}
 .bar{position:fixed;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid #b6bdc6;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
 button[aria-pressed="true"]{background:#1f2328;color:#fff;border-color:#1f2328}
-#note{position:fixed;left:12px;right:12px;bottom:58px;text-align:center;font-size:13px}
+#note{position:fixed;left:12px;right:12px;bottom:104px;text-align:center;font-size:13px}
+a.go{box-sizing:border-box;display:inline-flex;align-items:center;font-size:14px;min-height:40px;padding:0 14px;border:1px solid #1f2328;border-radius:8px;background:#ffe9ef;color:#1f2328;text-decoration:none}
 </style>
 </head>
 <body>
@@ -21,7 +22,7 @@ button[aria-pressed="true"]{background:#1f2328;color:#fff;border-color:#1f2328}
 <div id="wardrobes" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
 </div>
 <div id="note">Drag to rotate · scroll or pinch to zoom · sizes are estimates from the floor plan</div>
-<div class="bar" style="bottom:10px"><button id="angle">Angled view</button><button id="top">Top view</button><button id="door">From the doorway</button><button id="desks">Desk close-up</button></div>
+<div class="bar" style="bottom:10px"><button id="angle">Angled view</button><button id="top">Top view</button><button id="door">From the doorway</button><button id="desks">Desk close-up</button><a class="go" href="wardrobes.html">Wardrobe options →</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T = THREE, W = 275, D = 530, H = 260;
