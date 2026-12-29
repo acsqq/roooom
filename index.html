@@ -377,14 +377,10 @@ const LAYOUTS = {
 };
 const COVERS = 'Covers the door’s power point. No hairdryer corner.';
 const CHOICES = [
-  {id:'now', name:'Your two wardrobes', size:'120 cm', price:0, fits:['A2','B'], note:{A2:'Keeps the power point and hairdryer corner free.', B:'What you have today.'}},
   {id:'250', name:'PAX 250 cm ★', size:'50 mirror + 100 + 100', price:440, frames:[[50,'m50'],[100,'m100'],[100,'split']], fits:['B'], note:'Your IKEA design: mirror door by the entrance, drawers and baskets.'},
-  {id:'200', name:'PAX 200 cm', size:'100 + 100', price:320, frames:[[100,'hang'],[100,'fold']], fits:['B'], note:'One side to hang, one to fold.'},
-  {id:'175', name:'PAX 175 cm', size:'100 + 75', price:300, frames:[[100,'hang'],[75,'fold']], fits:['B'], note:'The calmest choice.'},
   {id:'L', name:'PAX L-shape', size:'210 × 110', price:680, frames:[[111,'corner'],[100,'fold'],[50,'sew']], fits:['B'], note:'Uses the corner. Corner shelves are harder to reach.'},
   {id:'L236', name:'PAX L with end unit', size:'110 × 205 × 201 cm', price:null, url:'https://www.ikea.com/addon-app/storageone/pax/web/latest/sg/en/?vpcSource=clipboard#/vpc/34WB9BQ', fits:['B'], note:'Uses the corner and fits under the aircon. No push-to-open on all doors.'},
-  {id:'flisberget', name:'PAX Flisberget', size:'150 cm', price:595, url:IKEA + 'p/pax-flisberget-wardrobe-combination-white-off-white-s19625111/', fits:['A2','B'], note:{A2:COVERS, B:'Panelled off-white doors.'}},
-  {id:'forsand', name:'PAX Forsand', size:'150 cm', price:565, url:IKEA + 'p/pax-forsand-wardrobe-white-white-s99501022/', fits:['A2','B'], note:{A2:COVERS, B:'Plain white doors.'}}
+  {id:'now', name:'Your two wardrobes', size:'120 cm', price:0, fits:['A2'], note:{A2:'Keeps the power point and hairdryer corner free.', B:'What you have today.'}}
 ];
 // PAX frame combinations get their own models, with interiors, in the Window Bed layout
 const doorsOf = {};
@@ -412,7 +408,7 @@ for (const c of CHOICES.filter(c => c.url && c.id !== 'L236')) for (const k of c
 }
 
 // add-on end unit, 58 wide x 20 deep, on the window end of a PAX run; slim laundry basket below
-const ENDS = {'250':250, '200':200, '175':175, L:211, flisberget:280, forsand:280};
+const ENDS = {'250':250};
 const unitOf = {};
 function endUnit(g, z, c) {
   box(g, 217, z, 58, 1.2, 0, 201, c); box(g, 217, z, 1.8, 20, 0, 201, c); box(g, 273.2, z, 1.8, 20, 0, 201, c);
@@ -472,7 +468,7 @@ function cards() {
     const l = LAYOUTS[k], b = el0('button', 'card', '<b>' + l.name + '</b><small>' + l.note + '</small><small class="warn">' + l.warn + '</small>');
     b.setAttribute('aria-pressed', k === layout); b.onclick = () => { layout = k; refresh(); }; L.appendChild(b);
   }
-  for (const c of CHOICES) {
+  for (const c of CHOICES.filter(c => c.id !== 'now')) { // your current two only show in Window Desks
     const ok = c.fits.includes(layout), note = !ok ? 'Doesn’t fit here: the bed is in the way.' : typeof c.note === 'string' ? c.note : c.note[layout];
     const price = c.price === null ? 'to check' : c.price ? money(c.price) + (c.frames ? ' frames' : '') : 'owned';
     const b = el0('button', 'card', '<b><span>' + c.name + '</span><span>' + price + '</span></b><small>' + c.size + '</small><small' + (note === COVERS || (c.warn && ok) ? ' class="warn"' : '') + '>' + note + '</small>');
@@ -520,7 +516,7 @@ function refresh() {
   for (const id in unitOf) unitOf[id].visible = extra;
   const can = layout === 'B' && c.id in ENDS;
   $('end').disabled = !can; $('end').setAttribute('aria-pressed', extra && can);
-  $('end').textContent = 'End unit for worn clothes' + (can ? ' · +$' + (whiteUnit(c) ? 100 : 110) : ' (PAX in Window Bed)');
+  $('end').textContent = 'End unit for worn clothes' + (can ? ' · +$' + (whiteUnit(c) ? 100 : 110) : ' (PAX 250 only)');
   $('inside').disabled = !c.frames; $('inside').setAttribute('aria-pressed', inside && !!c.frames);
   $('focus').setAttribute('aria-pressed', focus);
   try { localStorage.setItem('studio2', JSON.stringify({layout, picks, extra})); } catch (e) {}
