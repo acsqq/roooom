@@ -47,14 +47,14 @@ const OPTIONS=[
  {name:'2. Health',head:'NW',where:'Head to the desk wall, Northwest (health)',items:[...desk(1,90,120),...desk(2,210,120),...bed('NW',0,344),...robeA],
   good:['Two full 120 cm desks','Whole headboard sits flat against a solid wall','20 cm gap by the window for heat and curtains'],
   bad:['Desk 2 ends only 14 cm before the bed, so that corner is tight','Doorway points toward your pillow from across the room','Headboard covers the power point near the window']},
- {name:'3. Study and space',head:'NE',where:'Head to the door wall, Northeast (study)',items:[...bed('NE',109,0),...desk(1,250,120),...desk(2,375,120),...robe(220)],
-  good:['Two full 120 cm desks with the most room around them','Bed is beside the door, so the door never faces your head','Bed is much less visible from outside the room'],
-  bad:['Aircon is right above your head: cold air, and disliked in feng shui','Very tight: the bed needs 166 cm beside the door and the model has 165','Headboard covers the power point by the door']},
+ {name:'3. Recommended',head:'NE',where:'Head to the door wall, Northeast (study)',items:[...bed('NE',109,0),...desk(1,250,120),...desk(2,375,120),...robe(220)],
+  good:['Two full 120 cm desks, about 40 cm clear of the bed','Desk power point near the window stays reachable','Bed is beside the door, so the door never faces your head','Bed is much less visible from outside the room'],
+  bad:['Aircon is right above your head: cold air, and disliked in feng shui','Bed reaches about 1 cm past the doorway edge, so measure that side','Headboard covers the power point by the door']},
  {name:'4. Relationships',head:'W',where:'Bed angled so your head points West (relationships)',items:[...desk(1,90,100),...desk(2,190,100),...angled(bed('NW',33,317),137.5,400),...robeA],
   good:['The only way to point your head West in this room','Both desks still fit, with about 35 cm behind chair 2'],
   bad:['Gaps behind the headboard need a solid corner shelf, or feng shui counts it as no support','Hard to reach the window and curtains','Doorway points toward your pillow','Desks shrink to 100 cm']}
 ];
-let cur=0,mode='plan';
+let cur=2,mode='plan';
 const $=i=>document.getElementById(i);
 function plan(o){
   // door wall at the bottom, wardrobe on the left, desks on the right
