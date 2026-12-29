@@ -1,7 +1,5 @@
 # roooom
 
-3D model of a bedroom with four furniture layouts (A, A2, B, C).
+Bedroom 3 Studio: two room layouts in 3D, wardrobe choices, a shopping list and a measuring checklist.
 
-Open `index.html` in a browser (needs internet to load three.js). Drag to rotate, scroll or pinch to zoom.
-
-Sizes are estimates from a floor plan, not measurements.
+Open `index.html` in a browser (needs internet to load three.js). Sizes are estimates from a floor plan, not measurements.

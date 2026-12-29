@@ -2,34 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Bedroom 3 in 3D</title>
-<meta name="claude:search" content="A 3D model of a bedroom with furniture layouts, white walls and a white marble tiled floor. Switch layouts, drag to rotate, zoom, or view from above or from the doorway.">
+<title>Bedroom 3 Studio</title>
+<meta name="claude:search" content="A room design site: two bedroom layouts in 3D, wardrobe choices, a shopping list with prices and a measuring checklist.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-button[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#dfe3e8;font-family:system-ui,sans-serif;color:#1f2328}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#faf8f6;color:#26221f;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid #e8e2dc;background:#fff}
+h1{margin:0;font-size:19px;letter-spacing:.02em}
+nav{display:flex;gap:4px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+nav button{min-height:40px;padding:0 12px;border-bottom:2px solid transparent;color:#77706a}
+nav button[aria-selected="true"]{color:#26221f;border-color:#d9718c}
+.page{flex:1;min-height:0;display:none}
+.page.on{display:flex}
+#stage{position:relative;flex:1;min-width:0;min-height:0;background:#ebe7e3}
 canvas{display:block;touch-action:none}
-.bar{position:fixed;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid #b6bdc6;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
-button[aria-pressed="true"]{background:#1f2328;color:#fff;border-color:#1f2328}
-#note{position:fixed;left:12px;right:12px;bottom:104px;text-align:center;font-size:13px}
-a.go{box-sizing:border-box;display:inline-flex;align-items:center;font-size:14px;min-height:40px;padding:0 14px;border:1px solid #1f2328;border-radius:8px;background:#ffe9ef;color:#1f2328;text-decoration:none}
+.views{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;padding:4px;background:#fff;border-radius:999px;box-shadow:0 2px 10px #0002}
+.views button{min-height:36px;padding:0 14px;border-radius:999px;font-size:13px}
+.views button:hover{background:#f6edef}
+aside{width:360px;overflow:auto;padding:20px;background:#fff;border-left:1px solid #e8e2dc}
+h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#8a817a}
+.card{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1px solid #e2dbd4;border-radius:12px}
+.card[aria-pressed="true"]{border-color:#d9718c;background:#fdf1f4;box-shadow:0 0 0 1px #d9718c}
+.card:disabled{cursor:default;opacity:.5}
+.card b{display:flex;justify-content:space-between;gap:8px}
+.card small{display:block;color:#6f6862}
+.card small.warn{color:#a4471d}
+.toggles{display:flex;gap:8px;margin:4px 0 22px}
+.toggles button{flex:1;min-height:40px;border:1px solid #e2dbd4;border-radius:999px;font-size:13px}
+.toggles button[aria-pressed="true"]{background:#26221f;color:#fff}
+.toggles button:disabled{opacity:.4;cursor:default}
+.doc{flex:1;overflow:auto;padding:24px 20px 48px}
+.doc>div{max-width:720px;margin:0 auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e8e2dc}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #eee8e2;vertical-align:top}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+a{color:#a93a5a}
+.total{font-size:18px;font-weight:600;text-align:right}
+label{display:flex;gap:10px;padding:12px;margin-bottom:8px;background:#fff;border:1px solid #e8e2dc;border-radius:12px}
+label input{width:20px;height:20px;accent-color:#d9718c;flex:none}
+@media (max-width:760px){
+  header{padding:8px 12px}
+  #p-design.on{flex-direction:column}
+  #stage{flex:0 0 48%}
+  aside{width:auto;flex:1;border-left:0;border-top:1px solid #e8e2dc;padding:14px}
+}
 </style>
 </head>
 <body>
-<div class="bar" style="top:8px" id="layouts">
-<button data-l="C" aria-pressed="true">C · Compact</button><button data-l="A" aria-pressed="false">A · Desks at window</button><button data-l="A2" aria-pressed="false">A2 · Wardrobes under aircon</button><button data-l="B" aria-pressed="false">B · Bed at window</button>
-<div id="wardrobes" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
-</div>
-<div id="note">Drag to rotate · scroll or pinch to zoom · sizes are estimates from the floor plan</div>
-<div class="bar" style="bottom:10px"><button id="angle">Angled view</button><button id="top">Top view</button><button id="door">From the doorway</button><button id="desks">Desk close-up</button><a class="go" href="wardrobes.html">Wardrobe options →</a></div>
+<header><h1>Bedroom 3 Studio</h1><nav id="tabs"></nav></header>
+<main class="page on" id="p-design">
+  <div id="stage"><div class="views"><button id="angle">3D</button><button id="top">Top</button><button id="door">Doorway</button><button id="desks">Desks</button></div></div>
+  <aside><h2>1 · Layout</h2><div id="layouts"></div><h2 style="margin-top:22px">2 · Wardrobe</h2><div class="toggles"><button id="inside">See inside</button><button id="focus">Focus wardrobe</button></div><div id="wardrobes"></div></aside>
+</main>
+<section class="page doc" id="p-shop"><div id="shop"></div></section>
+<section class="page doc" id="p-check"><div id="check"></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T = THREE, W = 275, D = 530, H = 260;
 const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+const stage = document.getElementById('stage');
+stage.appendChild(renderer.domElement);
 const scene = new T.Scene(); scene.background = new T.Color('#dfe3e8');
 const camera = new T.PerspectiveCamera(40, 1, 5, 6000);
 scene.add(new T.HemisphereLight(0xffffff, 0xb9b4ad, 0.72));
@@ -207,8 +244,8 @@ function tower(g, cx, cz) {
   for (let i = 0; i < path.length-1; i++)
     g.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(path[i], path[i+1]), 2, 1.1, 8), mat('#3d434a')));
 }
-const layouts = {A:new T.Group(), A2:new T.Group(), B:new T.Group(), C:new T.Group()};
-let g = layouts.A;
+const layouts = {A2:new T.Group(), B:new T.Group()};
+let g = layouts.A2;
 const variants = {}; let v;
 function variant(layout, id) {
   v = new T.Group(); layouts[layout].add(v); (variants[layout] = variants[layout] || {})[id] = v;
@@ -240,13 +277,6 @@ function corner(g) {
   product(g, {...part, w:150, doors:3}, '-x', 60); product(g, {...part, w:50, doors:1}, '+z', 165);
   box(g, 163.5, 0, 1.5, 61.5, 0, 201, '#c4a67e'); box(g, 213.5, 210, 61.5, 1.5, 0, 201, '#c4a67e');
 }
-bed(g, 109, 0, 'door');
-desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
-chair(g, 70, 433, '-z'); chair(g, 200, 433, '-z');
-setup(g, 33, 470, 120, 60, '-z', '#8ec5e8'); setup(g, 154, 470, 120, 60, '-z', '#b9a7e0');
-tower(g, 45, 492); toy(g, 182, 80, '#b98a62', 'round', 0); toy(g, 216, 88, '#ffffff', 'long', 0);
-variant('A', 'now'); wardrobe(v, 0, 210, '+x'); wardrobe(v, 0, 271, '+x');
-lamp(g, 0, 335); bin(g, 114, 515);
 g = layouts.A2;
 bed(g, 66, 187, 'right');
 desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
@@ -268,47 +298,93 @@ setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(g, 0, 230, 60, 120, '+x', '#8e
 tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
 lamp(g, 225, 300); bin(g, 15, 375);
-g = layouts.C;
-bed(g, 66, 344, 'right');
-box(g, 30, 510, 245, 20, 0, 45, '#d9c3a0');
-desk(g, 0, 93, 60, 120); desk(g, 0, 215, 60, 120);
-chair(g, 97, 153, '+x'); chair(g, 97, 275, '+x');
-setup(g, 0, 93, 60, 120, '+x', '#b9a7e0'); setup(g, 0, 215, 60, 120, '+x', '#8ec5e8');
-tower(g, 16, 323); toy(g, 196, 410, '#b98a62', 'round', -1); toy(g, 190, 443, '#ffffff', 'long', -1);
-variant('C', 'now'); wardrobe(v, 215, 210, '-x'); wardrobe(v, 215, 271, '-x');
-lamp(g, 0, 455); bin(g, 15, 108);
-for (const k in SPOTS) for (const id in WARDROBES) {
-  const spec = WARDROBES[id];
-  if (id === 'now' || (spec.only && !spec.only.includes(k))) continue;
-  variant(k, id);
-  if (spec.corner) corner(v); else product(v, spec, ...SPOTS[k]);
-  // with a new wardrobe the sewing machine is stored inside, so desk 2 gets a laptop instead
-  if (k === 'A2') { box(v, 178, 478, 32, 22, 75, 1.5, '#b9bec6'); box(v, 178, 500, 32, 1.5, 76, 21, '#3d434a'); }
+const OAK = '#c9ab83', SHELF = '#e6d3b4', DOOR = '#efece4', METAL = '#6f767e';
+// face '-x' = on the right wall (u runs along z); '+z' = on the door wall (u runs along x). o = distance from the wall
+function placer(g, face, at) {
+  return (u, o, lu, lo, y, h, c) => face === '+z' ? box(g, at+u, o, lu, lo, y, h, c) : box(g, W-o-lo, at+u, lo, lu, y, h, c);
 }
-Object.values(layouts).forEach(l => scene.add(l));
-// each layout remembers its own wardrobe choice
-let picks = {};
-try { picks = JSON.parse(localStorage.getItem('wardrobes')) || {}; } catch (e) {}
-const bar = document.getElementById('wardrobes');
-for (const id in WARDROBES) {
-  const b = document.createElement('button'); b.dataset.w = id; b.textContent = WARDROBES[id].name; bar.appendChild(b);
-  b.onclick = () => {
-    picks[current] = id;
-    try { localStorage.setItem('wardrobes', JSON.stringify(picks)); } catch (e) {}
-    show(current);
-  };
+function frame(g, doors, face, at, w, kind) {
+  const P = placer(g, face, at), D2 = 58, i = w - 4;
+  P(0, 0, w, 1, 0, 201, SHELF); P(0, 0, 2, D2, 0, 201, OAK); P(w-2, 0, 2, D2, 0, 201, OAK);
+  P(2, 0, i, D2, 0, 8, OAK); P(2, 0, i, D2, 199, 2, OAK);
+  const shelf = y => P(2, 1, i, 55, y, 2, SHELF);
+  const drawer = y => { P(3, 3, i-2, 53, y, 17, '#ffffff'); P(w/2-7, 56, 14, 1, y+12, 2, METAL); };
+  const pile = (u, y, c) => { P(u, 14, 18, 28, y, 5, c); P(u+1, 15, 16, 26, y+5, 4, '#f7f7f5'); };
+  const rail = y => P(2, 28, i, 3, y, 2, METAL);
+  const colours = ['#f3a6bd', '#b9a7e0', '#8ec5e8', '#f7dc8b', '#8fbfae', '#8b929a'];
+  const clothes = (from, to, y, h) => { for (let u = from, n = 0; u < to; u += 8, n++) { P(u+2, 12, 4, 34, y, h, colours[n%6]); P(u+3.5, 28, 1, 2, y+h, 4, METAL); } };
+  if (kind === 'hang') { drawer(10); drawer(29); shelf(48); shelf(172); rail(160); clothes(4, w-10, 70, 86); pile(8, 174, colours[1]); pile(w-28, 174, colours[2]); }
+  if (kind === 'fold') { [10, 29, 48, 67].forEach(drawer); [88, 116, 144, 172].forEach((y, k) => { shelf(y); pile(8, y+2, colours[k]); pile(w-28, y+2, colours[k+1]); }); }
+  if (kind === 'sew') { [38, 68, 98, 128, 158].forEach((y, k) => { shelf(y); if (k !== 1) pile((w-18)/2, y+2, colours[k]); }); pile((w-18)/2, 10, colours[5]);
+    P(8, 16, w-16, 24, 70, 6, '#fdfdfd'); P(8, 18, 10, 18, 76, 16, '#fdfdfd'); P(8, 20, w-18, 14, 90, 7, '#fdfdfd'); }
+  const n = Math.round(w/50), dw = w/n; // doors are about 50 cm; a 75 cm frame takes two of 37.5 cm
+  const Q = placer(doors, face, at), leaves = n;
+  for (let k = 0; k < leaves; k++) {
+    Q(k*dw+.3, D2, dw-.6, 2, 8, 191, DOOR);
+    [[14, 62], [80, 56], [140, 54]].forEach(([y, h]) => Q(k*dw+6, D2+2, dw-12, .5, y, h, DOOR));
+    Q(k*dw + (k % 2 ? 3 : dw-6), D2+2.5, 3, 2, 96, 14, METAL);
+  }
+}
+// corner unit: 111 cm along the right wall, filling the corner beside the door
+function cornerUnit(g, doors) {
+  box(g, 217, 0, 58, 1, 0, 201, SHELF); box(g, 274, 0, 1, 111, 0, 201, SHELF); box(g, 217, 109, 58, 2, 0, 201, OAK);
+  box(g, 217, 1, 57, 108, 0, 8, OAK); box(g, 217, 1, 57, 108, 199, 2, OAK);
+  [42, 76, 110, 144, 172].forEach((y, k) => { box(g, 218, 2, 55, 52, y, 2, SHELF); box(g, 232, 12, 28, 30, y+2, 7, ['#f3a6bd','#b9a7e0','#8ec5e8','#f7dc8b','#8fbfae'][k]); });
+  box(g, 244, 56, 3, 52, 165, 2, METAL);
+  for (let z = 62, n = 0; z < 104; z += 9, n++) box(g, 228, z, 34, 4, 70, 92, ['#8b929a','#f3a6bd','#8ec5e8'][n%3]);
+  box(doors, 215, 60.3, 2, 50.4, 8, 191, DOOR);
+  [[14, 62], [80, 56], [140, 54]].forEach(([y, h]) => box(doors, 214.5, 66, .5, 39, y, h, DOOR));
+  box(doors, 212.5, 63, 2, 3, 96, 14, METAL);
 }
 
+for (const k in layouts) scene.add(layouts[k]);
+const $ = id => document.getElementById(id);
+const el0 = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const link = (url, text) => '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
+const IKEA = 'https://www.ikea.com/sg/en/';
+const PLANNER = IKEA.replace('/sg/en/', '') + '/addon-app/storageone/pax/web/latest/sg/en/?productId=99501022#/planner';
+
+// ---- data ----
+const LAYOUTS = {
+  A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'},
+  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'No hobby storage at the desks yet.'}
+};
+const COVERS = 'Covers the door’s power point. No hairdryer corner.';
+const CHOICES = [
+  {id:'now', name:'Your two wardrobes', size:'120 cm', price:0, fits:['A2','B'], note:{A2:'Keeps the power point and hairdryer corner free.', B:'What you have today.'}},
+  {id:'250', name:'PAX 250 cm ★', size:'100 + 100 + 50', price:440, frames:[[100,'hang'],[100,'fold'],[50,'sew']], fits:['B'], note:'Most storage in one flat line, with a sewing machine shelf.'},
+  {id:'200', name:'PAX 200 cm', size:'100 + 100', price:320, frames:[[100,'hang'],[100,'fold']], fits:['B'], note:'One side to hang, one to fold.'},
+  {id:'175', name:'PAX 175 cm', size:'100 + 75', price:300, frames:[[100,'hang'],[75,'fold']], fits:['B'], note:'The calmest choice.'},
+  {id:'L', name:'PAX L-shape', size:'210 × 110', price:680, frames:[[111,'corner'],[100,'fold'],[50,'sew']], fits:['B'], note:'Uses the corner. Corner shelves are harder to reach.'},
+  {id:'flisberget', name:'PAX Flisberget', size:'150 cm', price:595, url:IKEA + 'p/pax-flisberget-wardrobe-combination-white-off-white-s19625111/', fits:['A2','B'], note:{A2:COVERS, B:'Panelled off-white doors.'}},
+  {id:'forsand', name:'PAX Forsand', size:'150 cm', price:565, url:IKEA + 'p/pax-forsand-wardrobe-white-white-s99501022/', fits:['A2','B'], note:{A2:COVERS, B:'Plain white doors.'}}
+];
+// PAX frame combinations get their own models, with interiors, in the Window Bed layout
+const doorsOf = {};
+for (const c of CHOICES.filter(c => c.frames)) {
+  variant('B', c.id);
+  const doors = new T.Group(); v.add(doors); doorsOf[c.id] = doors;
+  if (c.id === 'L') { cornerUnit(v, doors); frame(v, doors, '-x', 111, 100, 'fold'); frame(v, doors, '+z', 165, 50, 'sew'); box(v, 163.5, 0, 1.5, 58, 0, 201, OAK); }
+  else { let at = 0; for (const [w, kind] of c.frames) { frame(v, doors, '-x', at, w, kind); at += w; } }
+}
+for (const c of CHOICES.filter(c => c.url)) for (const k of c.fits) { variant(k, c.id); product(v, WARDROBES[c.id], ...SPOTS[k]); }
+
+// ---- state ----
+let layout = 'A2', picks = {A2:'now', B:'250'}, inside = false, focus = false;
+try { const s = JSON.parse(localStorage.getItem('studio')); if (LAYOUTS[s.layout]) { layout = s.layout; picks = s.picks; } } catch (e) {}
+const choice = () => CHOICES.find(c => c.id === picks[layout] && c.fits.includes(layout)) || CHOICES[0];
+
+// ---- 3D view ----
 const view = {theta:0.45, phi:0.72, r:900, door:false};
 const target = new T.Vector3(0, 40, 0);
 function place() {
-  if (view.door) { // standing just outside the doorway at eye level
+  if (view.door) {
     camera.fov = 65; camera.position.set(-72, 155, -D/2 - 70); camera.lookAt(-50, 75, 60);
   } else {
     camera.fov = 40;
-    const k = Math.max(1, 0.85 / camera.aspect), r = view.r * k;
-    camera.position.set(r*Math.sin(view.phi)*Math.sin(view.theta), r*Math.cos(view.phi), r*Math.sin(view.phi)*Math.cos(view.theta));
-    camera.lookAt(target);
+    const k = Math.max(1, 0.85 / camera.aspect), r = view.r * k, t = target;
+    camera.position.set(t.x + r*Math.sin(view.phi)*Math.sin(view.theta), t.y + r*Math.cos(view.phi), t.z + r*Math.sin(view.phi)*Math.cos(view.theta));
+    camera.lookAt(t);
   }
   camera.updateProjectionMatrix();
   const p = camera.position;
@@ -316,29 +392,91 @@ function place() {
   walls.south.visible = p.z < D/2; walls.north.visible = view.door ? false : p.z > -D/2;
   renderer.render(scene, camera);
 }
-function show(n) {
-  current = n;
-  const pick = variants[n][picks[n]] ? picks[n] : 'now';
-  for (const id in variants[n]) variants[n][id].visible = id === pick;
-  bar.querySelectorAll('button').forEach(b => (b.setAttribute('aria-pressed', b.dataset.w === pick), b.hidden = !variants[n][b.dataset.w]));
-  target.set(0, 40, 0); view.r = Math.max(view.r, 900);
-  for (const k in layouts) layouts[k].visible = k === n;
-  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === n));
-  try { localStorage.setItem('layout', n); } catch (e) {}
-  place();
-}
-document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => show(b.dataset.l));
 const set = o => { Object.assign(view, {door:false}, o); place(); };
-const spots = {A:[-60, 60, 225], A2:[-60, 60, 225], B:[-100, 50, 40], C:[-100, 50, 25]};
-let current = 'C';
-document.getElementById('desks').onclick = () => {
-  target.set(...spots[current]);
-  set({theta: current[0] === 'A' ? 2.6 : 1.15, phi:0.95, r:370});
-};
-document.getElementById('angle').onclick = () => (target.set(0, 40, 0), set({theta:0.45, phi:0.72, r:900}));
-document.getElementById('top').onclick = () => (target.set(0, 40, 0), set({theta:0, phi:0.001, r:920}));
-document.getElementById('door').onclick = () => set({door:true});
+const grey = new T.MeshLambertMaterial({color:'#c4c6ca', transparent:true, opacity:0.45});
+function paint() {
+  const keep = variants[layout][choice().id];
+  scene.traverse(o => {
+    if (!o.isMesh || o === floor) return;
+    o.userData.m = o.userData.m || o.material;
+    let mine = false; for (let p = o; p; p = p.parent) if (p === keep) mine = true;
+    let furniture = false; for (let p = o; p; p = p.parent) if (p === layouts[layout]) furniture = true;
+    o.material = focus && furniture && !mine ? grey : o.userData.m;
+  });
+}
 
+// ---- panels ----
+const money = n => '$' + n.toFixed(2).replace('.00', '');
+function cards() {
+  const L = $('layouts'), Wd = $('wardrobes'); L.innerHTML = ''; Wd.innerHTML = '';
+  for (const k in LAYOUTS) {
+    const l = LAYOUTS[k], b = el0('button', 'card', '<b>' + l.name + '</b><small>' + l.note + '</small><small class="warn">' + l.warn + '</small>');
+    b.setAttribute('aria-pressed', k === layout); b.onclick = () => { layout = k; refresh(); }; L.appendChild(b);
+  }
+  for (const c of CHOICES) {
+    const ok = c.fits.includes(layout), note = !ok ? 'Doesn’t fit here: the bed is in the way.' : typeof c.note === 'string' ? c.note : c.note[layout];
+    const price = c.price ? money(c.price) + (c.frames ? ' frames' : '') : 'owned';
+    const b = el0('button', 'card', '<b><span>' + c.name + '</span><span>' + price + '</span></b><small>' + c.size + '</small><small' + (note === COVERS ? ' class="warn"' : '') + '>' + note + '</small>');
+    b.disabled = !ok; b.setAttribute('aria-pressed', c.id === choice().id); b.onclick = () => { picks[layout] = c.id; refresh(); }; Wd.appendChild(b);
+  }
+}
+function shop() {
+  const c = choice(), rows = [];
+  const add = (item, detail, price) => rows.push({item, detail, price});
+  if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors, doors and handles extra' : ' · handles sold separately'), c.price);
+  if (layout === 'A2') {
+    add(link(IKEA + 'p/lagkapten-alex-desk-white-s09416820', 'LAGKAPTEN / ALEX desk'), '120 × 60, with drawers', 168.9);
+    add(link(IKEA + 'p/alex-storage-unit-white-30563753', 'ALEX cupboard with door'), 'For yarn, under the second desk', 89.9);
+    add('Tabletop and legs', 'For the second desk, 120 × 60', null);
+    if (c.id === 'now') add('Stool, mirror and hairdryer holder', 'By the door', null);
+  } else add('Second desk', '120 × 60', null);
+  add('Rolling chair (FLINTAN)', 'One or two, as needed', null);
+  add('Standing extension tower', '8 sockets and USB-C', null);
+  const total = rows.reduce((t, r) => t + (r.price || 0), 0), open = rows.filter(r => r.price === null).length;
+  $('shop').innerHTML = '<h2>' + LAYOUTS[layout].name + ' · ' + c.name.replace(' ★', '') + '</h2><table><tr><th>Item</th><th>Price</th></tr>' +
+    rows.map(r => '<tr><td>' + r.item + '<br><small>' + r.detail + '</small></td><td>' + (r.price === null ? 'to check' : money(r.price)) + '</td></tr>').join('') +
+    '</table><p class="total">Priced so far: ' + money(total) + '</p><p>' + open + ' item(s) still to price. Prices were noted on 29 December 2026 and can change.</p>' +
+    '<p><b>Already yours:</b> MALM queen bed, 120 cm table, lamp, bin' + (c.id === 'now' ? ', two wardrobes.' : '.') + '</p>';
+}
+function refresh() {
+  const c = choice(); picks[layout] = c.id;
+  for (const k in layouts) layouts[k].visible = k === layout;
+  for (const id in variants[layout]) variants[layout][id].visible = id === c.id;
+  for (const id in doorsOf) doorsOf[id].visible = !inside;
+  $('inside').disabled = !c.frames; $('inside').setAttribute('aria-pressed', inside && !!c.frames);
+  $('focus').setAttribute('aria-pressed', focus);
+  try { localStorage.setItem('studio', JSON.stringify({layout, picks})); } catch (e) {}
+  cards(); shop(); paint(); place();
+}
+const CHECKS = [
+  ['Ceiling height', 'Assumed 260 cm.'],
+  ['Room width and length', 'Assumed 275 × 530 cm usable.'],
+  ['Right wall beside the door', 'At least 250 cm for the longest wardrobe.'],
+  ['Bottom of the aircon', 'Wardrobes are 201 cm high.'],
+  ['Power points', 'Check their exact positions against the wardrobe.'],
+  ['Juts and door swing', 'About 20 cm deep in the model.'],
+  ['Sewing machine and printer', 'Check they fit the shelf and desk.']
+];
+$('check').innerHTML = '<h2>Measure before you buy</h2>';
+CHECKS.forEach(([t, d]) => $('check').appendChild(el0('label', '', '<input type="checkbox"><span><b>' + t + '</b><br>' + d + '</span>')));
+const TABS = [['design', 'Design'], ['shop', 'Shopping list'], ['check', 'Before you buy']];
+TABS.forEach(([id, name], i) => {
+  const b = el0('button', '', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0); $('tabs').appendChild(b);
+  b.onclick = () => {
+    TABS.forEach(([x]) => $('p-' + x).classList.toggle('on', x === id));
+    $('tabs').querySelectorAll('button').forEach(o => o.setAttribute('aria-selected', o === b));
+    if (id === 'design') resize();
+  };
+});
+$('inside').onclick = () => { inside = !inside; if (inside) set({theta:-1.05, phi:1.08, r:620}); refresh(); };
+$('focus').onclick = () => { focus = !focus; refresh(); };
+$('angle').onclick = () => (target.set(0, 40, 0), set({theta:0.45, phi:0.72, r:900}));
+$('top').onclick = () => (target.set(0, 40, 0), set({theta:0, phi:0.001, r:920}));
+$('door').onclick = () => set({door:true});
+$('desks').onclick = () => {
+  target.set(...(layout === 'A2' ? [-10, 60, 225] : [-100, 50, 40]));
+  set({theta: layout === 'A2' ? 2.6 : 1.15, phi:0.95, r:370});
+};
 const el = renderer.domElement, pts = new Map(); let gap = 0;
 el.onpointerdown = e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; };
 el.onpointerup = el.onpointercancel = e => { pts.delete(e.pointerId); gap = 0; };
@@ -354,11 +492,12 @@ el.onpointermove = e => {
   }
 };
 el.addEventListener('wheel', e => { e.preventDefault(); set({r: Math.min(1600, Math.max(350, view.r + e.deltaY*0.6))}); }, {passive:false});
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; place(); }
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); camera.aspect = w / h; place();
+}
 addEventListener('resize', resize);
-let start = 'C';
-try { const s = localStorage.getItem('layout'); if (layouts[s]) start = s; } catch (e) {}
-resize(); show(start);
+refresh(); resize();
 </script>
 </body>
 </html>
