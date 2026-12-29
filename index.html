@@ -119,6 +119,9 @@ const north = wall('north', W, 0, -D/2, 0), south = wall('south', W, 0, D/2, Mat
 box(north, 20, 0, 90, 1, 0, 210, '#c9ced4');            // doorway
 box(north, 128, 0, 100, 22, 215, 30, '#eef0f2');        // aircon
 box(south, 20, 529, 235, 1, 100, 120, '#a9d2f0');       // half-height window
+// closed floor-to-ceiling curtains: two panels of pleats and a ceiling track
+for (let x = 0, n = 0; x < W; x += 11, n++) box(south, x, n % 2 ? 521 : 524, Math.min(11, W - x), 3, 1, 255, n % 2 ? '#f1e8dc' : '#e6dbcb');
+box(south, 0, 519, W, 9, 256, 4, '#f7f5f1');
 box(south, 136, 528, 4, 1, 100, 120, '#ffffff');
 box(west, 0, 492, 2, 12, 30, 10, '#d9534f');            // power point near window
 box(north, 116, 0, 12, 2, 30, 10, '#d9534f');           // power point by door
@@ -479,6 +482,7 @@ function shop() {
     add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
     add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under your 120 cm table', 69.9);
   }
+  add('Curtains and ceiling track', 'Floor to ceiling, full window wall. Measure width and height first', null);
   add('Rolling chair (FLINTAN)', 'One or two, as needed', null);
   add('Standing extension tower', '8 sockets and USB-C', null);
   const total = rows.reduce((t, r) => t + (r.price || 0), 0), open = rows.filter(r => r.price === null).length;
