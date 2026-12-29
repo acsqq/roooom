@@ -117,7 +117,7 @@ function wall(name, w, x, z, ry) {
 const west = wall('west', D, -W/2, 0, Math.PI/2), east = wall('east', D, W/2, 0, -Math.PI/2);
 const north = wall('north', W, 0, -D/2, 0), south = wall('south', W, 0, D/2, Math.PI);
 box(north, 20, 0, 90, 1, 0, 210, '#c9ced4');            // doorway
-box(north, 128, 0, 100, 22, 215, 30, '#eef0f2');        // aircon
+box(north, 128, 0, 100, 22, 230, 30, '#eef0f2');        // aircon
 box(south, 20, 529, 235, 1, 100, 120, '#a9d2f0');       // half-height window
 // closed floor-to-ceiling curtains: two panels of pleats and a ceiling track
 for (let x = 0, n = 0; x < W; x += 11, n++) box(south, x, n % 2 ? 521 : 524, Math.min(11, W - x), 3, 1, 255, n % 2 ? '#f1e8dc' : '#e6dbcb');
@@ -381,7 +381,7 @@ const CHOICES = [
   {id:'200', name:'PAX 200 cm', size:'100 + 100', price:320, frames:[[100,'hang'],[100,'fold']], fits:['B'], note:'One side to hang, one to fold.'},
   {id:'175', name:'PAX 175 cm', size:'100 + 75', price:300, frames:[[100,'hang'],[75,'fold']], fits:['B'], note:'The calmest choice.'},
   {id:'L', name:'PAX L-shape', size:'210 × 110', price:680, frames:[[111,'corner'],[100,'fold'],[50,'sew']], fits:['B'], note:'Uses the corner. Corner shelves are harder to reach.'},
-  {id:'L236', name:'PAX L, 236 cm tall', size:'110 × 205, design 34WB9BQ', price:1110, warn:true, url:'https://www.ikea.com/addon-app/storageone/pax/web/latest/sg/en/?vpcSource=clipboard#/vpc/34WB9BQ', fits:['B'], note:'May hit the aircon. No push-to-open. Interiors not included.'},
+  {id:'L236', name:'PAX L with end unit', size:'110 × 205 × 201 cm', price:null, url:'https://www.ikea.com/addon-app/storageone/pax/web/latest/sg/en/?vpcSource=clipboard#/vpc/34WB9BQ', fits:['B'], note:'Uses the corner and fits under the aircon. No push-to-open on all doors.'},
   {id:'flisberget', name:'PAX Flisberget', size:'150 cm', price:595, url:IKEA + 'p/pax-flisberget-wardrobe-combination-white-off-white-s19625111/', fits:['A2','B'], note:{A2:COVERS, B:'Panelled off-white doors.'}},
   {id:'forsand', name:'PAX Forsand', size:'150 cm', price:565, url:IKEA + 'p/pax-forsand-wardrobe-white-white-s99501022/', fits:['A2','B'], note:{A2:COVERS, B:'Plain white doors.'}}
 ];
@@ -398,17 +398,16 @@ for (const c of CHOICES.filter(c => c.url && c.id !== 'L236')) for (const k of c
 // the user's tall L-shape: corner unit along the door wall, 100 + 25 cm and the end unit along the right wall
 {
   variant('B', 'L236'); const doors = new T.Group(); v.add(doors); doorsOf.L236 = doors;
-  const H2 = 236, DR = '#d9d5cd';
+  const H2 = 201, DR = '#d9d5cd';
   box(v, 164.5, 0, 110.5, 1, 0, H2, SHELF); box(v, 274, 0, 1, 183, 0, H2, SHELF);
   [[164.5, 0, 2, 58], [273, 0, 2, 58], [217, 58, 58, 2], [217, 156, 58, 2], [217, 181, 58, 2]].forEach(([x, z, w, d]) => box(v, x, z, w, d, 0, H2, OAK));
-  [0, 234].forEach(y => { box(v, 165, 0, 110, 58, y, y ? 2 : 8, OAK); box(v, 217, 58, 58, 125, y, y ? 2 : 8, OAK); });
-  [45, 85, 125, 190].forEach(y => box(v, 167, 1, 50, 55, y, 2, SHELF));
-  box(v, 244, 60, 3, 96, 205, 2, METAL); box(v, 218, 60, 55, 96, 215, 2, SHELF);
-  box(doors, 164.8, 58, 52, 2, 8, 226, DR);
-  [[58.3, 49.4], [108.3, 49.4]].forEach(([z, d]) => box(doors, 215, z, 2, d, 8, 226, DR));
-  box(doors, 215, 158.3, 2, 24.4, 8, 226, '#c3d0d8');
-  box(v, 217, 183, 58, 1.2, 0, H2, OAK); box(v, 217, 183, 1.8, 20, 0, H2, OAK); box(v, 273.2, 183, 1.8, 20, 0, H2, OAK);
-  [[0, 8], [40, 2], [160, 2], [185, 2], [210, 2], [234, 2]].forEach(([y, h]) => box(v, 217, 183, 58, 20, y, h, OAK));
+  [0, 199].forEach(y => { box(v, 165, 0, 110, 58, y, y ? 2 : 8, OAK); box(v, 217, 58, 58, 125, y, y ? 2 : 8, OAK); });
+  [42, 80, 118, 158].forEach(y => box(v, 167, 1, 50, 55, y, 2, SHELF));
+  box(v, 244, 60, 3, 96, 188, 2, METAL); box(v, 218, 60, 55, 96, 172, 2, SHELF);
+  box(doors, 164.8, 58, 52, 2, 8, 191, DR);
+  [[58.3, 49.4], [108.3, 49.4]].forEach(([z, d]) => box(doors, 215, z, 2, d, 8, 191, DR));
+  box(doors, 215, 158.3, 2, 24.4, 8, 191, '#c3d0d8');
+  endUnit(v, 183, OAK);
 }
 
 // add-on end unit, 58 wide x 20 deep, on the window end of a PAX run; slim laundry basket below
@@ -474,7 +473,7 @@ function cards() {
   }
   for (const c of CHOICES) {
     const ok = c.fits.includes(layout), note = !ok ? 'Doesn’t fit here: the bed is in the way.' : typeof c.note === 'string' ? c.note : c.note[layout];
-    const price = c.price ? money(c.price) + (c.frames ? ' frames' : '') : 'owned';
+    const price = c.price === null ? 'to check' : c.price ? money(c.price) + (c.frames ? ' frames' : '') : 'owned';
     const b = el0('button', 'card', '<b><span>' + c.name + '</span><span>' + price + '</span></b><small>' + c.size + '</small><small' + (note === COVERS || (c.warn && ok) ? ' class="warn"' : '') + '>' + note + '</small>');
     b.disabled = !ok; b.setAttribute('aria-pressed', c.id === choice().id); b.onclick = () => { picks[layout] = c.id; refresh(); }; Wd.appendChild(b);
   }
@@ -482,7 +481,7 @@ function cards() {
 function shop() {
   const c = choice(), rows = [];
   const add = (item, detail, price) => rows.push({item, detail, price});
-  if (c.id === 'L236') add(link(c.url, 'PAX L-shape, 236 cm, with end unit'), 'Frames, corner unit, doors, mirror door and hinges. Interiors and handles not included', 1110);
+  if (c.id === 'L236') add('PAX L-shape with end unit, 201 cm', 'Price for this height still to check (your link is the 236 cm version)', null);
   else if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors and doors extra' : ' · handles sold separately'), c.price);
   if (c.id === '250') add(link(PLANNER, 'Doors, mirror door and interiors'), 'As in your IKEA design', null);
   if (c.frames && c.id !== 'L') { const n = c.frames.reduce((t, f) => t + (f[1] === 'm50' ? 0 : Math.round(f[0]/50)), 0);
@@ -528,7 +527,7 @@ const CHECKS = [
   ['Ceiling height', 'Assumed 260 cm.'],
   ['Room width and length', 'Assumed 275 × 530 cm usable.'],
   ['Right wall beside the door', 'At least 270 cm for the longest wardrobe with the end unit.'],
-  ['Bottom of the aircon', 'Wardrobes are 201 cm high.'],
+  ['Bottom of the aircon', 'Measured at 230 cm, so 201 cm wardrobes fit under it.'],
   ['Power points', 'Check their exact positions against the wardrobe.'],
   ['Juts and door swing', 'About 20 cm deep in the model.'],
   ['Sewing machine and printer', 'Check they fit the shelf and desk.']
