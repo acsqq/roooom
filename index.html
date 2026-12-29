@@ -6,6 +6,7 @@
 <meta name="claude:search" content="A 3D model of a bedroom with furniture layouts, white walls and a white marble tiled floor. Switch layouts, drag to rotate, zoom, or view from above or from the doorway.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+button[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#dfe3e8;font-family:system-ui,sans-serif;color:#1f2328}
 canvas{display:block;touch-action:none}
 .bar{position:fixed;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -215,20 +216,29 @@ function variant(layout, id) {
 // Wardrobe options. To add another product, add an entry here; w = width along the wall (cm).
 const WARDROBES = {
   now: {name:'Your 2 wardrobes'},
-  flisberget: {name:'PAX Flisberget · 150 cm · $595', w:150, d:60, h:201, doors:3, colour:'#efece4'}
+  flisberget: {name:'PAX Flisberget · 150 cm · $595', w:150, d:60, h:201, doors:3, colour:'#efece4'},
+  forsand: {name:'PAX Forsand · 150 cm · $565', w:150, d:60, h:201, doors:3, colour:'#ffffff', flat:true},
+  lshape: {name:'PAX L-shape · 210 × 110 cm · $835', corner:true, only:['B','C']}
 };
 // where a new wardrobe goes in each layout: direction it faces, then its starting x (for +z) or z
 const SPOTS = {A:['+x', 185], A2:['+z', 125], B:['-x', 150], C:['-x', 194]};
 function product(g, spec, face, at) {
-  const {w, d, h, doors, colour} = spec, n = w / doors;
+  const {w, d, h, doors, colour, flat} = spec, n = w / doors;
   const P = (u, out, lu, lo, y, ht, c) => face === '+z' ? box(g, at+u, out, lu, lo, y, ht, c)
     : face === '+x' ? box(g, out, at+u, lo, lu, y, ht, c) : box(g, W-out-lo, at+u, lo, lu, y, ht, c);
   P(0, 0, w, d, 0, h, colour);
   for (let i = 0; i < doors; i++) {
     P(i*n+.5, d, n-1, 1.5, 4, h-6, colour);
-    [[10, 58], [74, 58], [138, h-148]].forEach(([y, ht]) => P(i*n+7, d+1.5, n-14, .5, y, ht, colour));
+    if (!flat) [[10, 58], [74, 58], [138, h-148]].forEach(([y, ht]) => P(i*n+7, d+1.5, n-14, .5, y, ht, colour));
     P(i*n + (i ? 4 : n-7), d+2, 3, 2, 95, 14, '#8a9199');
   }
+}
+// corner wardrobe: 210 along the right wall, 110 along the door wall, oak-effect end panels
+function corner(g) {
+  const part = {d:60, h:201, colour:'#efece4'};
+  box(g, 215, 0, 60, 60, 0, 201, part.colour);
+  product(g, {...part, w:150, doors:3}, '-x', 60); product(g, {...part, w:50, doors:1}, '+z', 165);
+  box(g, 163.5, 0, 1.5, 61.5, 0, 201, '#c4a67e'); box(g, 213.5, 210, 61.5, 1.5, 0, 201, '#c4a67e');
 }
 bed(g, 109, 0, 'door');
 desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
@@ -257,7 +267,7 @@ chair(g, 97, 165, '+x'); chair(g, 97, 290, '+x');
 setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(g, 0, 230, 60, 120, '+x', '#8ec5e8');
 tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
-cupboard(g, 230, 55, '-x'); lamp(g, 225, 300); bin(g, 15, 375);
+variants.B.now.add((v = new T.Group())); cupboard(v, 230, 55, '-x'); lamp(g, 225, 300); bin(g, 15, 375);
 g = layouts.C;
 bed(g, 66, 344, 'right');
 box(g, 30, 510, 245, 20, 0, 45, '#d9c3a0');
@@ -268,9 +278,13 @@ tower(g, 16, 323); toy(g, 196, 410, '#b98a62', 'round', -1); toy(g, 190, 443, '#
 variant('C', 'now'); cupboard(v, 230, 150, '-x'); wardrobe(v, 215, 210, '-x'); wardrobe(v, 215, 271, '-x');
 lamp(g, 0, 455); bin(g, 15, 108);
 for (const k in SPOTS) for (const id in WARDROBES) {
-  if (id === 'now') continue;
-  variant(k, id); product(v, WARDROBES[id], ...SPOTS[k]);
-  if (k === 'C') cupboard(v, 230, 134, '-x'); // shifted to make room
+  const spec = WARDROBES[id];
+  if (id === 'now' || (spec.only && !spec.only.includes(k))) continue;
+  variant(k, id);
+  if (spec.corner) corner(v); else product(v, spec, ...SPOTS[k]);
+  // the cupboard moves to stay clear of the wardrobe
+  if (k === 'B') cupboard(v, 230, spec.corner ? 232 : 55, '-x');
+  if (k === 'C') cupboard(v, 230, spec.corner ? 232 : 134, '-x');
 }
 Object.values(layouts).forEach(l => scene.add(l));
 // each layout remembers its own wardrobe choice
@@ -305,9 +319,9 @@ function place() {
 }
 function show(n) {
   current = n;
-  const pick = WARDROBES[picks[n]] ? picks[n] : 'now';
+  const pick = variants[n][picks[n]] ? picks[n] : 'now';
   for (const id in variants[n]) variants[n][id].visible = id === pick;
-  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === pick));
+  bar.querySelectorAll('button').forEach(b => (b.setAttribute('aria-pressed', b.dataset.w === pick), b.hidden = !variants[n][b.dataset.w]));
   target.set(0, 40, 0); view.r = Math.max(view.r, 900);
   for (const k in layouts) layouts[k].visible = k === n;
   document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === n));
