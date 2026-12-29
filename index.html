@@ -150,6 +150,11 @@ function drawers(g, x, z) {
     box(g, x+1, z-1, 34, 1, y, i < 3 ? 10 : 16, '#ffffff'); box(g, x+12, z-2, 12, 1, y + (i < 3 ? 7 : 13), 1.5, '#8a9199');
   });
 }
+// 36 x 58 x 70 cupboard with a door under a desk (yarn), front facing the chair (-z)
+function yarnCupboard(g, x, z) {
+  box(g, x, z, 36, 58, 0, 70, '#f6f6f4');
+  box(g, x+1, z-1, 34, 1, 2, 66, '#ffffff'); box(g, x+5, z-2, 2, 1, 30, 14, '#8a9199');
+}
 // printer, standing on a desk
 function printer(g, x, z) {
   box(g, x, z, 38, 30, 75, 16, '#e9e9ec'); box(g, x+4, z+6, 30, 20, 91, 2, '#3d434a'); box(g, x+9, z-2, 20, 2, 79, 3, '#2f3338');
@@ -245,11 +250,11 @@ g = layouts.A2;
 bed(g, 66, 187, 'right');
 desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
 chair(g, 106, 433, '-z'); chair(g, 196, 433, '-z');
-drawers(g, 34, 471); drawers(g, 237, 471);
-setup(g, 33, 470, 120, 60, '-z', '#8ec5e8'); sewing(g, 190, 495);
+drawers(g, 34, 471); yarnCupboard(g, 237, 471);
+setup(g, 33, 470, 120, 60, '-z', '#8ec5e8');
 printer(g, 235, 496);
 tower(g, 16, 492); toy(g, 196, 253, '#b98a62', 'round', -1); toy(g, 190, 286, '#ffffff', 'long', -1);
-variant('A2', 'now'); wardrobe(v, 155, 0, '+z'); wardrobe(v, 215, 0, '+z');
+variant('A2', 'now'); sewing(v, 190, 495); wardrobe(v, 155, 0, '+z'); wardrobe(v, 215, 0, '+z');
 dryer(v);
 box(v, 112, 36, 30, 30, 41, 5, '#f1e6cb'); [[2,2],[25,2],[2,25],[25,25]].forEach(p => box(v, 112+p[0], 36+p[1], 3, 3, 0, 41, '#cdbf9f'));
 box(v, 153.5, 39, 1.5, 20, 60, 90, '#cdbf9f'); box(v, 152.8, 41, .7, 16, 63, 84, '#cfe3ee');
@@ -276,6 +281,8 @@ for (const k in SPOTS) for (const id in WARDROBES) {
   if (id === 'now' || (spec.only && !spec.only.includes(k))) continue;
   variant(k, id);
   if (spec.corner) corner(v); else product(v, spec, ...SPOTS[k]);
+  // with a new wardrobe the sewing machine is stored inside, so desk 2 gets a laptop instead
+  if (k === 'A2') { box(v, 178, 478, 32, 22, 75, 1.5, '#b9bec6'); box(v, 178, 500, 32, 1.5, 76, 21, '#3d434a'); }
 }
 Object.values(layouts).forEach(l => scene.add(l));
 // each layout remembers its own wardrobe choice
