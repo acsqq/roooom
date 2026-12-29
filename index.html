@@ -55,7 +55,7 @@ label input{width:20px;height:20px;accent-color:#d9718c;flex:none}
 <header><h1>Bedroom 3 Studio</h1><nav id="tabs"></nav></header>
 <main class="page on" id="p-design">
   <div id="stage"><div class="views"><button id="angle">3D</button><button id="top">Top</button><button id="door">Doorway</button><button id="desks">Desks</button></div></div>
-  <aside><h2>1 · Layout</h2><div id="layouts"></div><h2 style="margin-top:22px">2 · Wardrobe</h2><div class="toggles"><button id="inside">See inside</button><button id="focus">Focus wardrobe</button></div><div id="wardrobes"></div></aside>
+  <aside><h2>1 · Layout</h2><div id="layouts"></div><h2 style="margin-top:22px">2 · Wardrobe</h2><div class="toggles"><button id="inside">See inside</button><button id="focus">Focus wardrobe</button></div><div class="toggles" style="margin-top:-14px"><button id="end"></button></div><div id="wardrobes"></div></aside>
 </main>
 <section class="page doc" id="p-shop"><div id="shop"></div></section>
 <section class="page doc" id="p-check"><div id="check"></div></section>
@@ -258,7 +258,7 @@ const WARDROBES = {
   lshape: {name:'PAX L-shape · 210 × 110 cm · $835', corner:true, only:['B','C']}
 };
 // where a new wardrobe goes in each layout: direction it faces, then its starting x (for +z) or z
-const SPOTS = {A:['+x', 185], A2:['+z', 125], B:['-x', 150], C:['-x', 194]};
+const SPOTS = {A:['+x', 185], A2:['+z', 125], B:['-x', 130], C:['-x', 194]};
 function product(g, spec, face, at) {
   const {w, d, h, doors, colour, flat} = spec, n = w / doors;
   const P = (u, out, lu, lo, y, ht, c) => face === '+z' ? box(g, at+u, out, lu, lo, y, ht, c)
@@ -369,9 +369,26 @@ for (const c of CHOICES.filter(c => c.frames)) {
 }
 for (const c of CHOICES.filter(c => c.url)) for (const k of c.fits) { variant(k, c.id); product(v, WARDROBES[c.id], ...SPOTS[k]); }
 
+// add-on end unit, 58 wide x 20 deep, on the window end of a PAX run; slim laundry basket below
+const ENDS = {'250':250, '200':200, '175':175, L:211, flisberget:280, forsand:280};
+const unitOf = {};
+function endUnit(g, z, c) {
+  box(g, 217, z, 58, 1.2, 0, 201, c); box(g, 217, z, 1.8, 20, 0, 201, c); box(g, 273.2, z, 1.8, 20, 0, 201, c);
+  [[0, 8], [150, 2], [175, 2], [199, 2]].forEach(([y, h]) => box(g, 217, z, 58, 20, y, h, c));
+  box(g, 232, z+9, 28, 2, 146, 1.5, '#8a9199');
+  [['#8ec5e8', 231], ['#f7f7f5', 242], ['#b9a7e0', 253]].forEach(([col, x], i) => box(g, x, z+5+i, 8, 11, 78, 66, col));
+  box(g, 226, z+2, 40, 16, 8, 34, '#d8c3a5'); box(g, 230, z+4, 30, 12, 42, 4, '#f3a6bd');
+}
+for (const id in ENDS) {
+  const u = new T.Group(); variants.B[id].add(u); unitOf[id] = u;
+  endUnit(u, ENDS[id], id === 'flisberget' || id === 'forsand' ? '#f4f3ef' : OAK);
+}
+let extra = true;
+const whiteUnit = c => c.id === 'flisberget' || c.id === 'forsand';
+
 // ---- state ----
 let layout = 'A2', picks = {A2:'now', B:'250'}, inside = false, focus = false;
-try { const s = JSON.parse(localStorage.getItem('studio')); if (LAYOUTS[s.layout]) { layout = s.layout; picks = s.picks; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('studio')); if (LAYOUTS[s.layout]) { layout = s.layout; picks = s.picks; extra = s.extra !== false; } } catch (e) {}
 const choice = () => CHOICES.find(c => c.id === picks[layout] && c.fits.includes(layout)) || CHOICES[0];
 
 // ---- 3D view ----
@@ -424,6 +441,10 @@ function shop() {
   const c = choice(), rows = [];
   const add = (item, detail, price) => rows.push({item, detail, price});
   if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors, doors and handles extra' : ' · handles sold separately'), c.price);
+  if (extra && layout === 'B' && c.id in ENDS) {
+    add(link(whiteUnit(c) ? PLANNER : IKEA + 'p/pax-add-on-end-unit-oak-effect-90603845', 'PAX add-on end unit, ' + (whiteUnit(c) ? 'white' : 'oak effect')), '58 wide × 20 deep × 201 cm', whiteUnit(c) ? 100 : 110);
+    add('Slim laundry basket', 'No more than about 17 cm deep', null);
+  }
   if (layout === 'A2') {
     add(link(IKEA + 'p/lagkapten-alex-desk-white-s09416820', 'LAGKAPTEN / ALEX desk'), '120 × 60, with drawers', 168.9);
     add(link(IKEA + 'p/alex-storage-unit-white-30563753', 'ALEX cupboard with door'), 'For yarn, under the second desk', 89.9);
@@ -443,15 +464,19 @@ function refresh() {
   for (const k in layouts) layouts[k].visible = k === layout;
   for (const id in variants[layout]) variants[layout][id].visible = id === c.id;
   for (const id in doorsOf) doorsOf[id].visible = !inside;
+  for (const id in unitOf) unitOf[id].visible = extra;
+  const can = layout === 'B' && c.id in ENDS;
+  $('end').disabled = !can; $('end').setAttribute('aria-pressed', extra && can);
+  $('end').textContent = 'End unit for worn clothes' + (can ? ' · +$' + (whiteUnit(c) ? 100 : 110) : ' (PAX in Window Bed)');
   $('inside').disabled = !c.frames; $('inside').setAttribute('aria-pressed', inside && !!c.frames);
   $('focus').setAttribute('aria-pressed', focus);
-  try { localStorage.setItem('studio', JSON.stringify({layout, picks})); } catch (e) {}
+  try { localStorage.setItem('studio', JSON.stringify({layout, picks, extra})); } catch (e) {}
   cards(); shop(); paint(); place();
 }
 const CHECKS = [
   ['Ceiling height', 'Assumed 260 cm.'],
   ['Room width and length', 'Assumed 275 × 530 cm usable.'],
-  ['Right wall beside the door', 'At least 250 cm for the longest wardrobe.'],
+  ['Right wall beside the door', 'At least 270 cm for the longest wardrobe with the end unit.'],
   ['Bottom of the aircon', 'Wardrobes are 201 cm high.'],
   ['Power points', 'Check their exact positions against the wardrobe.'],
   ['Juts and door swing', 'About 20 cm deep in the model.'],
@@ -470,6 +495,7 @@ TABS.forEach(([id, name], i) => {
 });
 $('inside').onclick = () => { inside = !inside; if (inside) set({theta:-1.05, phi:1.08, r:620}); refresh(); };
 $('focus').onclick = () => { focus = !focus; refresh(); };
+$('end').onclick = () => { extra = !extra; refresh(); };
 $('angle').onclick = () => (target.set(0, 40, 0), set({theta:0.45, phi:0.72, r:900}));
 $('top').onclick = () => (target.set(0, 40, 0), set({theta:0, phi:0.001, r:920}));
 $('door').onclick = () => set({door:true});
