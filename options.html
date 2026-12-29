@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bedroom 3: 3 two-desk options</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bedroom 3: two-desk options</title>
 <style>
 body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#faf8f6;color:#2e2a27}
 main{max-width:760px;margin:0 auto;padding:16px}
@@ -12,7 +12,7 @@ button.on{background:#2e2a27;color:#fff;border-color:#2e2a27}
 ul{padding-left:18px}.warn{background:#fdf0dc;border-radius:8px;padding:10px 12px}
 </style></head><body><main>
 <h1>Two desks that stay put</h1>
-<p>All three use the same things: queen MALM bed, PAX 250 wardrobe with end unit, two desks. Every desk faces Northwest (your health direction).</p>
+<p>All four use the same things: queen MALM bed, PAX 250 wardrobe with end unit, two desks. Every desk faces Northwest (your health direction).</p>
 <nav id="tabs"></nav>
 <div id="info"></div>
 <div class="v"><button id="bplan" class="on">Plan</button><button id="b3d">3D</button></div>
@@ -35,6 +35,9 @@ function bed(head,x,z){
   if(head==='NW'){out.push(r('headboard',x,z,6,d,0,100,'#c9718a'));[14,94].forEach(o=>out.push(r('pillow',x+16,z+o,36,58,54,11,'#fff')));}
   return out;
 }
+// turn bed parts about (cx,cz) so the head points West: 37 degrees from the desk wall toward the window
+function angled(parts,cx,cz){return parts.map(a=>{const dx=a.x+a.w/2-cx,dz=a.z+a.d/2-cz;
+  return {...a,x:cx+.8*dx+.6*dz-a.w/2,z:cz-.6*dx+.8*dz-a.d/2,rot:true}})}
 const robe=(z)=>[r('end',215,z,60,20,0,201,'#d8cfc2'),r('wardrobe',215,z+20,60,250,0,201,'#efece4','PAX 250')];
 const robeA=[r('wardrobe',215,0,60,250,0,201,'#efece4','PAX 250'),r('end',215,250,60,20,0,201,'#d8cfc2')];
 const OPTIONS=[
@@ -46,13 +49,16 @@ const OPTIONS=[
   bad:['Desks shrink to 100 cm','Doorway points toward your pillow from across the room']},
  {name:'3. Study and space',head:'NE',where:'Head to the door wall, Northeast (study)',items:[...bed('NE',109,0),...desk(1,250,120),...desk(2,375,120),...robe(220)],
   good:['Two full 120 cm desks with the most room around them','Bed is beside the door, so the door never faces your head','Bed is much less visible from outside the room'],
-  bad:['Aircon is right above your head: cold air, and disliked in feng shui','Very tight: the bed needs 166 cm beside the door and the model has 165','Headboard covers the power point by the door']}
+  bad:['Aircon is right above your head: cold air, and disliked in feng shui','Very tight: the bed needs 166 cm beside the door and the model has 165','Headboard covers the power point by the door']},
+ {name:'4. Relationships',head:'W',where:'Bed angled so your head points West (relationships)',items:[...desk(1,90,100),...desk(2,190,100),...angled(bed('NW',33,317),137.5,400),...robeA],
+  good:['The only way to point your head West in this room','Both desks still fit, with about 35 cm behind chair 2'],
+  bad:['Gaps behind the headboard need a solid corner shelf, or feng shui counts it as no support','Hard to reach the window and curtains','Doorway points toward your pillow','Desks shrink to 100 cm']}
 ];
 let cur=0,mode='plan';
 const $=i=>document.getElementById(i);
 function plan(o){
   // door wall at the bottom, wardrobe on the left, desks on the right
-  const rect=(a,extra)=>`<rect x="${W-a.x-a.w+10}" y="${D-a.z-a.d+30}" width="${a.w}" height="${a.d}" fill="${a.c}" stroke="#776" stroke-width=".8"${extra||''}/>`;
+  const rect=a=>`<rect x="${W-a.x-a.w+10}" y="${D-a.z-a.d+30}" width="${a.w}" height="${a.d}" fill="${a.c}" stroke="#776" stroke-width=".8"${a.rot?` transform="rotate(-36.87 ${W-a.x-a.w/2+10} ${D-a.z-a.d/2+30})"`:''}/>`;
   const all=[...fixed,...o.items];
   const labels=all.filter(a=>a.l).map(a=>{const x=W-a.x-a.w/2+10,y=D-a.z-a.d/2+34;return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="#2e2a27"${a.n==='wardrobe'||a.n==='ledge'?` transform="rotate(-90 ${x} ${y-4})"`:''}>${a.l}</text>`}).join('');
   return `<svg viewBox="0 0 295 590" role="img" aria-label="Top view of option ${o.name}">
@@ -60,7 +66,7 @@ function plan(o){
   <line x1="30" y1="30" x2="265" y2="30" stroke="#5a9fd4" stroke-width="7"/>
   <line x1="${W-110+10}" y1="560" x2="${W-20+10}" y2="560" stroke="#d4537e" stroke-width="7"/>
   <rect x="${W-228+10}" y="551" width="100" height="9" fill="#cfd6dc"/>
-  ${all.map(a=>rect(a)).join('')}${labels}
+  ${all.map(rect).join('')}${labels}
   <g font-size="12" fill="currentColor" text-anchor="middle"><text x="147" y="18">Window (SW)</text><text x="220" y="580">Door (NE)</text><text x="90" y="580">Aircon above</text></g></svg>`;
 }
 let R,scene,cam,grp,th=0.5,ph=0.9,dist=720;
@@ -75,7 +81,7 @@ function init3d(){
 }
 function mesh(a){const m=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,a.d),new THREE.MeshLambertMaterial({color:a.c}));
   // camera looks in from the door, so small x (desk wall) appears on the right
-  m.position.set(a.x+a.w/2-W/2,a.y+a.h/2,a.z+a.d/2-D/2);grp.add(m)}
+  m.position.set(a.x+a.w/2-W/2,a.y+a.h/2,a.z+a.d/2-D/2);if(a.rot)m.rotation.y=.6435;grp.add(m)}
 function build(o){
   if(grp)scene.remove(grp);grp=new THREE.Group();scene.add(grp);
   mesh(r('floor',0,0,W,D,-4,4,'#e9e7e3'));mesh(r('window',20,D-2,235,2,100,120,'#a9d2f0'));
