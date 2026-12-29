@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bedroom 3 in 3D</title>
+<meta name="claude:search" content="A 3D model of a bedroom with three furniture layouts, white walls and a white marble tiled floor. Switch layouts, drag to rotate, zoom, or view from above or from the doorway.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe3e8;font-family:system-ui,sans-serif;color:#1f2328}
+canvas{display:block;touch-action:none}
+.bar{position:fixed;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid #b6bdc6;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
+button[aria-pressed="true"]{background:#1f2328;color:#fff;border-color:#1f2328}
+#note{position:fixed;left:12px;right:12px;bottom:58px;text-align:center;font-size:13px}
+</style>
+</head>
+<body>
+<div class="bar" style="top:8px" id="layouts">
+<button data-l="C" aria-pressed="true">C · Compact</button><button data-l="A" aria-pressed="false">A · Desks at window</button><button data-l="B" aria-pressed="false">B · Bed at window</button>
+</div>
+<div id="note">Drag to rotate · scroll or pinch to zoom · sizes are estimates from the floor plan</div>
+<div class="bar" style="bottom:10px"><button id="angle">Angled view</button><button id="top">Top view</button><button id="door">From the doorway</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T = THREE, W = 275, D = 530, H = 260;
+const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new T.Scene(); scene.background = new T.Color('#dfe3e8');
+const camera = new T.PerspectiveCamera(40, 1, 5, 6000);
+scene.add(new T.HemisphereLight(0xffffff, 0xb9b4ad, 0.72));
+const sun = new T.DirectionalLight(0xffffff, 0.38); sun.position.set(180, 520, 260); sun.castShadow = true;
+Object.assign(sun.shadow.camera, {left:-400, right:400, top:400, bottom:-400, near:50, far:1200});
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.001; scene.add(sun);
+
+const mats = {};
+const mat = c => mats[c] || (mats[c] = new T.MeshLambertMaterial({color:c}));
+// x from the bedroom 1 wall, z from the door wall, y from the floor (all cm)
+function box(g, x, z, w, d, y, h, c) {
+  const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c));
+  m.position.set(x + w/2 - W/2, y + h/2, z + d/2 - D/2);
+  m.castShadow = m.receiveShadow = true; g.add(m);
+  const e = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({color:0x8d949c, transparent:true, opacity:0.45}));
+  e.position.copy(m.position); g.add(e); return m;
+}
+
+// marble tiles, 60 x 60 cm
+function marble() {
+  const s = 2, c = document.createElement('canvas'); c.width = W*s; c.height = D*s;
+  const k = c.getContext('2d'); let seed = 7;
+  const r = () => (seed = seed*16807 % 2147483647) / 2147483647;
+  k.fillStyle = '#f3f2ef'; k.fillRect(0, 0, c.width, c.height);
+  for (let tx = 0; tx < W; tx += 60) for (let ty = 0; ty < D; ty += 60) {
+    k.save(); k.beginPath(); k.rect(tx*s, ty*s, 60*s, 60*s); k.clip();
+    for (let v = 0; v < 4; v++) {
+      let x = (tx + r()*60)*s, y = ty*s;
+      k.strokeStyle = 'rgba(120,124,132,' + (0.12 + r()*0.22) + ')'; k.lineWidth = 0.6 + r()*2;
+      k.beginPath(); k.moveTo(x, y);
+      while (y < (ty+60)*s) { x += (r()-0.35)*34; y += 8 + r()*18; k.lineTo(x, y); }
+      k.stroke();
+    }
+    k.restore(); k.strokeStyle = '#cbc8c2'; k.lineWidth = 1.5; k.strokeRect(tx*s, ty*s, 60*s, 60*s);
+  }
+  const t = new T.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+const floor = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshLambertMaterial({map:marble()}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+// walls face inward, so the ones nearest the camera disappear
+const walls = {};
+function wall(name, w, x, z, ry) {
+  const g = new T.Group(), m = new T.Mesh(new T.PlaneGeometry(w, H), mat('#fbfbfa'));
+  m.position.set(x, H/2, z); m.rotation.y = ry; g.add(m); scene.add(g); walls[name] = g; return g;
+}
+const west = wall('west', D, -W/2, 0, Math.PI/2), east = wall('east', D, W/2, 0, -Math.PI/2);
+const north = wall('north', W, 0, -D/2, 0), south = wall('south', W, 0, D/2, Math.PI);
+box(north, 20, 0, 90, 1, 0, 210, '#c9ced4');            // doorway
+box(north, 128, 0, 100, 22, 215, 30, '#eef0f2');        // aircon
+box(south, 20, 529, 235, 1, 100, 120, '#a9d2f0');       // half-height window
+box(south, 136, 528, 4, 1, 100, 120, '#ffffff');
+box(west, 0, 492, 2, 12, 30, 10, '#d9534f');            // power point near window
+box(north, 116, 0, 12, 2, 30, 10, '#d9534f');           // power point by door
+// fixed: juts and open door
+box(scene, 0, 0, 20, 90, 0, H, '#eceae6');
+box(scene, 0, 510, 30, 20, 0, H, '#eceae6');
+box(scene, 20, 0, 4, 90, 0, 210, '#b08a66');
+box(scene, 24, 74, 3, 8, 100, 3, '#555b62');
+
+const WOOD = '#e2cda6', CARC = '#f7f7f5', MALM = '#cbb594';
+function desk(g, x, z, w, d) {
+  box(g, x, z, w, d, 72, 3, WOOD);
+  [[2,2],[w-6,2],[2,d-6],[w-6,d-6]].forEach(p => box(g, x+p[0], z+p[1], 4, 4, 0, 72, '#f2f2f0'));
+}
+function chair(g, cx, cz, dir) { // dir = side the backrest is on
+  const DARK = '#3d434a';
+  box(g, cx-32, cz-3, 64, 6, 4, 4, DARK); box(g, cx-3, cz-32, 6, 64, 4, 4, DARK);
+  box(g, cx-4, cz-4, 8, 8, 8, 40, DARK); box(g, cx-23, cz-24, 46, 48, 47, 7, '#5b636c');
+  if (dir === '+x') box(g, cx+22, cz-21, 5, 42, 56, 48, '#5b636c');
+  else box(g, cx-21, cz-27, 42, 5, 56, 48, '#5b636c');
+}
+function wardrobe(g, x, z, face) {
+  box(g, x, z, 60, 60, 0, 181, CARC);
+  const fx = face === '+x' ? x+60 : x-2;
+  box(g, fx, z+2, 2, 56, 4, 174, '#ffffff'); box(g, face === '+x' ? fx+2 : fx-2, z+46, 2, 3, 92, 14, '#8a9199');
+}
+function cupboard(g, x, z, face) {
+  box(g, x, z, 45, 60, 0, 120, '#e9e4dc');
+  box(g, face === '+x' ? x+45 : x-2, z+29, 2, 2, 8, 104, '#9aa0a6');
+}
+function bed(g, x, z, head) {
+  if (head === 'door') {
+    box(g, x, z, 166, 6, 0, 100, MALM); box(g, x, z+6, 166, 203, 16, 22, MALM);
+    box(g, x+8, z+8, 150, 198, 38, 18, '#ffffff'); box(g, x+9, z+70, 148, 137, 56, 4, '#b9cbe0');
+    [16, 92].forEach(o => box(g, x+o, z+14, 58, 38, 56, 11, '#f4f4f2'));
+  } else {
+    box(g, x+203, z, 6, 166, 0, 100, MALM); box(g, x, z, 203, 166, 16, 22, MALM);
+    box(g, x+3, z+8, 198, 150, 38, 18, '#ffffff'); box(g, x+4, z+9, 137, 148, 56, 4, '#b9cbe0');
+    [16, 92].forEach(o => box(g, x+157, z+o, 38, 58, 56, 11, '#f4f4f2'));
+  }
+}
+function lamp(g, x, z) { box(g, x, z, 50, 50, 0, 50, '#ffe9a8').material = new T.MeshBasicMaterial({color:'#ffedb5'}); }
+function bin(g, cx, cz) {
+  const m = new T.Mesh(new T.CylinderGeometry(13, 11, 30, 20), mat('#8b929a'));
+  m.position.set(cx - W/2, 15, cz - D/2); m.castShadow = true; g.add(m);
+}
+
+const layouts = {A:new T.Group(), B:new T.Group(), C:new T.Group()};
+let g = layouts.A;
+bed(g, 109, 0, 'door');
+desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
+chair(g, 70, 433, '-z'); chair(g, 200, 433, '-z');
+wardrobe(g, 0, 210, '+x'); wardrobe(g, 0, 271, '+x');
+cupboard(g, 230, 360, '-x'); lamp(g, 0, 335); bin(g, 114, 515);
+g = layouts.B;
+bed(g, 66, 364, 'right');
+desk(g, 0, 105, 60, 120); desk(g, 0, 230, 60, 120);
+chair(g, 97, 165, '+x'); chair(g, 97, 290, '+x');
+wardrobe(g, 215, 175, '-x'); wardrobe(g, 215, 236, '-x');
+cupboard(g, 230, 55, '-x'); lamp(g, 225, 300); bin(g, 15, 375);
+g = layouts.C;
+bed(g, 66, 344, 'right');
+box(g, 30, 510, 245, 20, 0, 45, '#d9c3a0');
+desk(g, 0, 93, 60, 120); desk(g, 0, 215, 60, 120);
+chair(g, 97, 153, '+x'); chair(g, 97, 275, '+x');
+cupboard(g, 230, 150, '-x'); wardrobe(g, 215, 210, '-x'); wardrobe(g, 215, 271, '-x');
+lamp(g, 0, 455); bin(g, 15, 108);
+Object.values(layouts).forEach(l => scene.add(l));
+
+const view = {theta:0.45, phi:0.72, r:900, door:false};
+const target = new T.Vector3(0, 40, 0);
+function place() {
+  if (view.door) { // standing just outside the doorway at eye level
+    camera.fov = 65; camera.position.set(-72, 155, -D/2 - 70); camera.lookAt(-50, 75, 60);
+  } else {
+    camera.fov = 40;
+    const k = Math.max(1, 0.85 / camera.aspect), r = view.r * k;
+    camera.position.set(r*Math.sin(view.phi)*Math.sin(view.theta), r*Math.cos(view.phi), r*Math.sin(view.phi)*Math.cos(view.theta));
+    camera.lookAt(target);
+  }
+  camera.updateProjectionMatrix();
+  const p = camera.position;
+  walls.west.visible = p.x > -W/2; walls.east.visible = p.x < W/2;
+  walls.south.visible = p.z < D/2; walls.north.visible = view.door ? false : p.z > -D/2;
+  renderer.render(scene, camera);
+}
+function show(n) {
+  for (const k in layouts) layouts[k].visible = k === n;
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === n));
+  try { localStorage.setItem('layout', n); } catch (e) {}
+  place();
+}
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => show(b.dataset.l));
+const set = o => { Object.assign(view, {door:false}, o); place(); };
+document.getElementById('angle').onclick = () => set({theta:0.45, phi:0.72, r:900});
+document.getElementById('top').onclick = () => set({theta:0, phi:0.001, r:920});
+document.getElementById('door').onclick = () => set({door:true});
+
+const el = renderer.domElement, pts = new Map(); let gap = 0;
+el.onpointerdown = e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; };
+el.onpointerup = el.onpointercancel = e => { pts.delete(e.pointerId); gap = 0; };
+el.onpointermove = e => {
+  const last = pts.get(e.pointerId); if (!last) return;
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) {
+    set({theta: view.theta - (e.clientX-last[0])*0.008, phi: Math.min(1.45, Math.max(0.001, view.phi - (e.clientY-last[1])*0.006))});
+  } else {
+    const [a, b] = [...pts.values()], now = Math.hypot(a[0]-b[0], a[1]-b[1]);
+    if (gap) set({r: Math.min(1600, Math.max(350, view.r*gap/now))});
+    gap = now;
+  }
+};
+el.addEventListener('wheel', e => { e.preventDefault(); set({r: Math.min(1600, Math.max(350, view.r + e.deltaY*0.6))}); }, {passive:false});
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; place(); }
+addEventListener('resize', resize);
+let start = 'C';
+try { const s = localStorage.getItem('layout'); if (layouts[s]) start = s; } catch (e) {}
+resize(); show(start);
+</script>
+</body>
+</html>
