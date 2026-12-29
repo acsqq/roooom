@@ -55,7 +55,7 @@ label input{width:20px;height:20px;accent-color:#d9718c;flex:none}
 <body>
 <header><h1>Bedroom 3 Studio</h1><nav id="tabs"></nav></header>
 <main class="page on" id="p-design">
-  <div id="stage"><div class="views"><button id="angle">3D</button><button id="top">Top</button><button id="door">Doorway</button><button id="desks">Desks</button><button id="stand">Stand</button></div></div>
+  <div id="stage"><div class="views"><button id="angle">3D</button><button id="top">Top</button><button id="door">Doorway</button><button id="desks">Desks</button><button id="stand">Stand</button><button id="second">Show desk 2</button></div></div>
   <aside><h2>1 · Layout</h2><div id="layouts"></div><h2 style="margin-top:22px">2 · Wardrobe</h2><div class="toggles"><button id="inside">See inside</button><button id="focus">Focus wardrobe</button></div><div class="toggles" style="margin-top:-14px"><button id="end"></button></div><div id="wardrobes"></div></aside>
 </main>
 <section class="page doc" id="p-shop"><div id="shop"></div></section>
@@ -298,15 +298,16 @@ g = layouts.B;
 bed(g, 66, 364, 'right');
 desk(g, 0, 105, 60, 120);
 // sit-stand desk: the top group moves up; a low drawer unit on castors stays on the floor underneath
-const lift = new T.Group(); g.add(lift);
+const second = new T.Group(); g.add(second); second.visible = false; // hidden for now
+const lift = new T.Group(); second.add(lift);
 box(lift, 0, 230, 60, 120, 72, 3, WOOD);
-[240, 334].forEach(z => { box(g, 5, z, 50, 7, 0, 3, '#f2f2f0'); box(g, 24, z, 9, 7, 3, 62, '#f2f2f0'); box(lift, 25.5, z+1.5, 6, 4, 34, 38, '#dcdcda'); });
+[240, 334].forEach(z => { box(second, 5, z, 50, 7, 0, 3, '#f2f2f0'); box(second, 24, z, 9, 7, 3, 62, '#f2f2f0'); box(lift, 25.5, z+1.5, 6, 4, 34, 38, '#dcdcda'); });
 box(lift, 26, 247, 5, 87, 68, 4, '#dcdcda');
 // HELMER drawers (28 x 44 x 69) under the 120 table, at the door end, leaving knee room
 box(g, 8, 112, 44, 28, 4, 65, '#f4f3ef');
 for (let y = 6; y < 66; y += 10) { box(g, 52, 113, 1, 26, y, 9, '#ffffff'); box(g, 53, 121, 1, 10, y+6, 1.5, '#8a9199'); }
 [[10, 114], [10, 134], [46, 114], [46, 134]].forEach(([x, z]) => box(g, x, z, 4, 4, 0, 4, '#3d434a'));
-chair(g, 97, 180, '+x'); chair(g, 97, 290, '+x');
+chair(g, 97, 180, '+x'); chair(second, 97, 290, '+x');
 setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(lift, 0, 230, 60, 120, '+x', '#8ec5e8');
 tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
@@ -371,7 +372,7 @@ const PLANNER = IKEA.replace('/sg/en/', '') + '/addon-app/storageone/pax/web/lat
 
 // ---- data ----
 const LAYOUTS = {
-  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'One sit-stand desk. Small drawers under the other table.'},
+  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'Your table, with small drawers underneath.'},
   A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'}
 };
 const COVERS = 'Covers the door’s power point. No hairdryer corner.';
@@ -496,7 +497,7 @@ function shop() {
     add('Tabletop and legs', 'For the second desk, 120 × 60', null);
     if (c.id === 'now') add('Stool, mirror and hairdryer holder', 'By the door', null);
   } else {
-    add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
+    if (second.visible) add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
     add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under your 120 cm table', 69.9);
   }
   add('Curtains and ceiling track', 'Floor to ceiling, full window wall. Measure width and height first', null);
@@ -511,7 +512,9 @@ function shop() {
 function refresh() {
   const c = choice(); picks[layout] = c.id;
   for (const k in layouts) layouts[k].visible = k === layout;
-  $('stand').style.display = layout === 'B' ? '' : 'none';
+  $('stand').style.display = layout === 'B' && second.visible ? '' : 'none';
+  $('second').style.display = layout === 'B' ? '' : 'none';
+  $('second').textContent = second.visible ? 'Hide desk 2' : 'Show desk 2';
   for (const id in variants[layout]) variants[layout][id].visible = id === c.id;
   for (const id in doorsOf) doorsOf[id].visible = !inside;
   for (const id in unitOf) unitOf[id].visible = extra;
@@ -546,6 +549,7 @@ TABS.forEach(([id, name], i) => {
 $('inside').onclick = () => { inside = !inside; if (inside) set({theta:-1.05, phi:1.08, r:620}); refresh(); };
 $('focus').onclick = () => { focus = !focus; refresh(); };
 $('end').onclick = () => { extra = !extra; refresh(); };
+$('second').onclick = () => { second.visible = !second.visible; refresh(); };
 let standing = false;
 $('stand').onclick = () => { standing = !standing; lift.position.y = standing ? 38 : 0; $('stand').textContent = standing ? 'Sit' : 'Stand'; place(); };
 $('angle').onclick = () => (target.set(0, 40, 0), set({theta:0.45, phi:0.72, r:900}));
