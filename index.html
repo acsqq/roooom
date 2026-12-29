@@ -299,10 +299,11 @@ const lift = new T.Group(); g.add(lift);
 box(lift, 0, 230, 60, 120, 72, 3, WOOD);
 [240, 334].forEach(z => { box(g, 5, z, 50, 7, 0, 3, '#f2f2f0'); box(g, 24, z, 9, 7, 3, 62, '#f2f2f0'); box(lift, 25.5, z+1.5, 6, 4, 34, 38, '#dcdcda'); });
 box(lift, 26, 247, 5, 87, 68, 4, '#dcdcda');
-box(g, 6, 254, 48, 67, 4, 62, '#f4f3ef');
-[8, 28, 48].forEach(y => [256, 289].forEach(z => { box(g, 54, z, 1, 30, y, 17, '#ffffff'); box(g, 55, z+9, 1, 12, y+13, 1.5, '#8a9199'); }));
-[[10, 258], [10, 314], [46, 258], [46, 314]].forEach(([x, z]) => box(g, x, z, 4, 4, 0, 4, '#3d434a'));
-chair(g, 97, 165, '+x'); chair(g, 97, 290, '+x');
+// HELMER drawers (28 x 44 x 69) under the 120 table, at the door end, leaving knee room
+box(g, 8, 112, 44, 28, 4, 65, '#f4f3ef');
+for (let y = 6; y < 66; y += 10) { box(g, 52, 113, 1, 26, y, 9, '#ffffff'); box(g, 53, 121, 1, 10, y+6, 1.5, '#8a9199'); }
+[[10, 114], [10, 134], [46, 114], [46, 134]].forEach(([x, z]) => box(g, x, z, 4, 4, 0, 4, '#3d434a'));
+chair(g, 97, 180, '+x'); chair(g, 97, 290, '+x');
 setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(lift, 0, 230, 60, 120, '+x', '#8ec5e8');
 tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
@@ -367,7 +368,7 @@ const PLANNER = IKEA.replace('/sg/en/', '') + '/addon-app/storageone/pax/web/lat
 
 // ---- data ----
 const LAYOUTS = {
-  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'One sit-stand desk with drawers underneath.'},
+  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'One sit-stand desk. Small drawers under the other table.'},
   A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'}
 };
 const COVERS = 'Covers the door’s power point. No hairdryer corner.';
@@ -476,7 +477,7 @@ function shop() {
     if (c.id === 'now') add('Stool, mirror and hairdryer holder', 'By the door', null);
   } else {
     add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
-    add(link(IKEA + 'p/alex-drawer-unit-on-castors-white-30485425', 'ALEX drawers on castors'), '67 wide × 48 deep × 66 cm, under the sit-stand desk. Don’t lower the desk below about 75 cm', 169);
+    add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under your 120 cm table', 69.9);
   }
   add('Rolling chair (FLINTAN)', 'One or two, as needed', null);
   add('Standing extension tower', '8 sockets and USB-C', null);
