@@ -109,10 +109,6 @@ function wardrobe(g, x, z, face) {
   const fx = face === '+x' ? x+60 : x-2;
   box(g, fx, z+2, 2, 56, 4, 174, '#ffffff'); box(g, face === '+x' ? fx+2 : fx-2, z+46, 2, 3, 92, 14, '#8a9199');
 }
-function cupboard(g, x, z, face) {
-  box(g, x, z, 45, 60, 0, 120, '#e9e4dc');
-  box(g, face === '+x' ? x+45 : x-2, z+29, 2, 2, 8, 104, '#9aa0a6');
-}
 function bed(g, x, z, head) {
   if (head === 'door') {
     box(g, x, z, 166, 6, 0, 100, '#e8a7b8'); box(g, x, z+6, 166, 203, 16, 22, '#e8a7b8');
@@ -154,11 +150,9 @@ function drawers(g, x, z) {
     box(g, x+1, z-1, 34, 1, y, i < 3 ? 10 : 16, '#ffffff'); box(g, x+12, z-2, 12, 1, y + (i < 3 ? 7 : 13), 1.5, '#8a9199');
   });
 }
-// closed 36 x 70 storage unit (58 deep) against the right wall, door facing -x, printer on top
-function cabinet(g, x, z) {
-  box(g, x, z, 58, 36, 0, 70, '#f6f6f4');
-  box(g, x-1, z+1, 1, 34, 2, 66, '#ffffff'); box(g, x-2, z+28, 1, 2, 30, 14, '#8a9199');
-  box(g, x+8, z+3, 43, 30, 70, 16, '#e9e9ec'); box(g, x+14, z+8, 31, 20, 86, 2, '#3d434a'); box(g, x+6, z+9, 2, 18, 75, 3, '#2f3338');
+// printer, standing on a desk
+function printer(g, x, z) {
+  box(g, x, z, 38, 30, 75, 16, '#e9e9ec'); box(g, x+4, z+6, 30, 20, 91, 2, '#3d434a'); box(g, x+9, z-2, 20, 2, 79, 3, '#2f3338');
 }
 // hairdryer in a holder on the wardrobe side, cord to the power point by the door
 function dryer(g) {
@@ -246,14 +240,14 @@ chair(g, 70, 433, '-z'); chair(g, 200, 433, '-z');
 setup(g, 33, 470, 120, 60, '-z', '#8ec5e8'); setup(g, 154, 470, 120, 60, '-z', '#b9a7e0');
 tower(g, 45, 492); toy(g, 182, 80, '#b98a62', 'round', 0); toy(g, 216, 88, '#ffffff', 'long', 0);
 variant('A', 'now'); wardrobe(v, 0, 210, '+x'); wardrobe(v, 0, 271, '+x');
-cupboard(g, 230, 360, '-x'); lamp(g, 0, 335); bin(g, 114, 515);
+lamp(g, 0, 335); bin(g, 114, 515);
 g = layouts.A2;
 bed(g, 66, 187, 'right');
 desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
 chair(g, 106, 433, '-z'); chair(g, 196, 433, '-z');
 drawers(g, 34, 471); drawers(g, 237, 471);
 setup(g, 33, 470, 120, 60, '-z', '#8ec5e8'); sewing(g, 190, 495);
-cabinet(g, 217, 360);
+printer(g, 235, 496);
 tower(g, 16, 492); toy(g, 196, 253, '#b98a62', 'round', -1); toy(g, 190, 286, '#ffffff', 'long', -1);
 variant('A2', 'now'); wardrobe(v, 155, 0, '+z'); wardrobe(v, 215, 0, '+z');
 dryer(v);
@@ -267,7 +261,7 @@ chair(g, 97, 165, '+x'); chair(g, 97, 290, '+x');
 setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(g, 0, 230, 60, 120, '+x', '#8ec5e8');
 tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
-variants.B.now.add((v = new T.Group())); cupboard(v, 230, 55, '-x'); lamp(g, 225, 300); bin(g, 15, 375);
+lamp(g, 225, 300); bin(g, 15, 375);
 g = layouts.C;
 bed(g, 66, 344, 'right');
 box(g, 30, 510, 245, 20, 0, 45, '#d9c3a0');
@@ -275,16 +269,13 @@ desk(g, 0, 93, 60, 120); desk(g, 0, 215, 60, 120);
 chair(g, 97, 153, '+x'); chair(g, 97, 275, '+x');
 setup(g, 0, 93, 60, 120, '+x', '#b9a7e0'); setup(g, 0, 215, 60, 120, '+x', '#8ec5e8');
 tower(g, 16, 323); toy(g, 196, 410, '#b98a62', 'round', -1); toy(g, 190, 443, '#ffffff', 'long', -1);
-variant('C', 'now'); cupboard(v, 230, 150, '-x'); wardrobe(v, 215, 210, '-x'); wardrobe(v, 215, 271, '-x');
+variant('C', 'now'); wardrobe(v, 215, 210, '-x'); wardrobe(v, 215, 271, '-x');
 lamp(g, 0, 455); bin(g, 15, 108);
 for (const k in SPOTS) for (const id in WARDROBES) {
   const spec = WARDROBES[id];
   if (id === 'now' || (spec.only && !spec.only.includes(k))) continue;
   variant(k, id);
   if (spec.corner) corner(v); else product(v, spec, ...SPOTS[k]);
-  // the cupboard moves to stay clear of the wardrobe
-  if (k === 'B') cupboard(v, 230, spec.corner ? 232 : 55, '-x');
-  if (k === 'C') cupboard(v, 230, spec.corner ? 232 : 134, '-x');
 }
 Object.values(layouts).forEach(l => scene.add(l));
 // each layout remembers its own wardrobe choice
