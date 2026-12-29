@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" href="favicon.ico" sizes="any">
 <title>Bedroom 3 Studio</title>
-<meta name="claude:search" content="A room design site: two bedroom layouts in 3D, wardrobe choices, a shopping list with prices and a measuring checklist.">
+<meta name="claude:search" content="A room design site: three bedroom layouts in 3D, wardrobe choices, a shopping list with prices and a measuring checklist.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -157,7 +157,11 @@ function wardrobe(g, x, z, face) {
   box(g, fx, z+2, 2, 56, 4, 174, '#ffffff'); box(g, face === '+x' ? fx+2 : fx-2, z+46, 2, 3, 92, 14, '#8a9199');
 }
 function bed(g, x, z, head) {
-  if (head === 'door') {
+  if (head === 'window') {
+    box(g, x, z+203, 166, 6, 0, 100, '#e8a7b8'); box(g, x, z, 166, 203, 16, 22, '#e8a7b8');
+    box(g, x+8, z+3, 150, 198, 38, 18, '#fbe0e7'); box(g, x+9, z+2, 148, 137, 56, 4, '#f3a6bd');
+    [16, 92].forEach(o => box(g, x+o, z+157, 58, 38, 56, 11, '#fdeef2'));
+  } else if (head === 'door') {
     box(g, x, z, 166, 6, 0, 100, '#e8a7b8'); box(g, x, z+6, 166, 203, 16, 22, '#e8a7b8');
     box(g, x+8, z+8, 150, 198, 38, 18, '#fbe0e7'); box(g, x+9, z+70, 148, 137, 56, 4, '#f3a6bd');
     [16, 92].forEach(o => box(g, x+o, z+14, 58, 38, 56, 11, '#fdeef2'));
@@ -300,7 +304,8 @@ box(v, 112, 36, 30, 30, 41, 5, '#f1e6cb'); [[2,2],[25,2],[2,25],[25,25]].forEach
 box(v, 153.5, 39, 1.5, 20, 60, 90, '#cdbf9f'); box(v, 152.8, 41, .7, 16, 63, 84, '#cfe3ee');
 lamp(g, 0, 120); bin(g, 114, 515);
 g = layouts.B;
-bed(g, 66, 364, 'right');
+const bedB = new T.Group(), bedF = new T.Group(); g.add(bedB, bedF);
+bed(bedB, 66, 364, 'right'); bed(bedF, 109, 310, 'window'); lamp(bedF, 0, 420);
 desk(g, 0, 105, 60, 120);
 // sit-stand desk: the top group moves up; a low drawer unit on castors stays on the floor underneath
 const second = new T.Group(); g.add(second); second.visible = false; // hidden for now
@@ -316,7 +321,7 @@ chair(g, 97, 180, '+x'); chair(second, 97, 290, '+x');
 setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(lift, 0, 230, 60, 120, '+x', '#8ec5e8');
 tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
-lamp(g, 225, 300); bin(g, 15, 375);
+lamp(bedB, 225, 300); bin(g, 15, 375);
 const OAK = '#c9ab83', SHELF = '#e6d3b4', DOOR = '#efece4', METAL = '#6f767e';
 // face '-x' = on the right wall (u runs along z); '+z' = on the door wall (u runs along x). o = distance from the wall
 function placer(g, face, at) {
@@ -378,7 +383,8 @@ const PLANNER = IKEA.replace('/sg/en/', '') + '/addon-app/storageone/pax/web/lat
 // ---- data ----
 const LAYOUTS = {
   B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'Your table, with small drawers underneath.'},
-  A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'}
+  A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'},
+  F:  {name:'Feng Shui', note:'Head to the window (Southwest, your luck direction), out of line with the door.', warn:'Head is under the window. About 40 cm between the bed and the wardrobe end.'}
 };
 const COVERS = 'Covers the door’s power point. No hairdryer corner.';
 const CHOICES = [
@@ -430,9 +436,10 @@ let extra = true;
 const whiteUnit = c => c.id === 'flisberget' || c.id === 'forsand';
 
 // ---- state ----
-let layout = 'B', picks = {A2:'now', B:'250'}, inside = false, focus = false;
-try { const s = JSON.parse(localStorage.getItem('studio2')); if (LAYOUTS[s.layout]) { layout = s.layout; picks = s.picks; extra = s.extra !== false; } } catch (e) {}
-const choice = () => CHOICES.find(c => c.id === picks[layout] && c.fits.includes(layout)) || CHOICES[0];
+let layout = 'B', picks = {A2:'now', B:'250', F:'250'}, inside = false, focus = false;
+try { const s = JSON.parse(localStorage.getItem('studio2')); if (LAYOUTS[s.layout]) { layout = s.layout; Object.assign(picks, s.picks); extra = s.extra !== false; } } catch (e) {}
+const room = () => layout === 'A2' ? 'A2' : 'B';
+const choice = () => CHOICES.find(c => c.id === picks[layout] && c.fits.includes(room())) || CHOICES.find(c => c.fits.includes(room()));
 
 // ---- 3D view ----
 const view = {theta:0.45, phi:0.72, r:900, door:false};
@@ -455,12 +462,12 @@ function place() {
 const set = o => { Object.assign(view, {door:false}, o); place(); };
 const grey = new T.MeshLambertMaterial({color:'#c4c6ca', transparent:true, opacity:0.45});
 function paint() {
-  const keep = variants[layout][choice().id];
+  const keep = variants[room()][choice().id];
   scene.traverse(o => {
     if (!o.isMesh || o === floor) return;
     o.userData.m = o.userData.m || o.material;
     let mine = false; for (let p = o; p; p = p.parent) if (p === keep) mine = true;
-    let furniture = false; for (let p = o; p; p = p.parent) if (p === layouts[layout]) furniture = true;
+    let furniture = false; for (let p = o; p; p = p.parent) if (p === layouts[room()]) furniture = true;
     o.material = focus && furniture && !mine ? grey : o.userData.m;
   });
 }
@@ -474,7 +481,7 @@ function cards() {
     b.setAttribute('aria-pressed', k === layout); b.onclick = () => { layout = k; refresh(); }; L.appendChild(b);
   }
   for (const c of CHOICES.filter(c => c.id !== 'now')) { // your current two only show in Window Desks
-    const ok = c.fits.includes(layout), note = !ok ? 'Doesn’t fit here: the bed is in the way.' : typeof c.note === 'string' ? c.note : c.note[layout];
+    const ok = c.fits.includes(room()), note = !ok ? 'Doesn’t fit here: the bed is in the way.' : typeof c.note === 'string' ? c.note : c.note[room()];
     const price = c.price === null ? 'to check' : c.price ? money(c.price) + (c.frames ? ' frames' : '') : 'owned';
     const b = el0('button', 'card', '<b><span>' + c.name + '</span><span>' + price + '</span></b><small>' + c.size + '</small><small' + (note === COVERS || (c.warn && ok) ? ' class="warn"' : '') + '>' + note + '</small>');
     b.disabled = !ok; b.setAttribute('aria-pressed', c.id === choice().id); b.onclick = () => { picks[layout] = c.id; refresh(); }; Wd.appendChild(b);
@@ -488,7 +495,7 @@ function shop() {
   if (c.id === '250') add(link(PLANNER, 'Doors, mirror door and interiors'), 'As in your IKEA design', null);
   if (c.frames && c.id !== 'L') { const n = c.frames.reduce((t, f) => t + (f[1] === 'm50' ? 0 : Math.round(f[0]/50)), 0);
     add(link(IKEA + 'p/komplement-push-opener-80630038/', 'KOMPLEMENT push openers × ' + n), 'Push to open, no knobs · $8 each, one per door' + (c.id === '250' ? '. Mirror door keeps its own handle' : ''), n*8); }
-  if (extra && layout === 'B' && c.id in ENDS) {
+  if (extra && room() === 'B' && c.id in ENDS) {
     add(link(whiteUnit(c) ? PLANNER : IKEA + 'p/pax-add-on-end-unit-oak-effect-90603845', 'PAX add-on end unit, ' + (whiteUnit(c) ? 'white' : 'oak effect')), '58 wide × 20 deep × 201 cm', whiteUnit(c) ? 100 : 110);
     add('Slim laundry basket', 'No more than about 17 cm deep', null);
   }
@@ -512,14 +519,15 @@ function shop() {
 }
 function refresh() {
   const c = choice(); picks[layout] = c.id;
-  for (const k in layouts) layouts[k].visible = k === layout;
-  $('stand').style.display = layout === 'B' && second.visible ? '' : 'none';
-  $('second').style.display = layout === 'B' ? '' : 'none';
+  for (const k in layouts) layouts[k].visible = k === room();
+  bedB.visible = layout !== 'F'; bedF.visible = layout === 'F';
+  $('stand').style.display = room() === 'B' && second.visible ? '' : 'none';
+  $('second').style.display = room() === 'B' ? '' : 'none';
   $('second').textContent = second.visible ? 'Hide desk 2' : 'Show desk 2';
-  for (const id in variants[layout]) variants[layout][id].visible = id === c.id;
+  for (const id in variants[room()]) variants[room()][id].visible = id === c.id;
   for (const id in doorsOf) doorsOf[id].visible = !inside;
   for (const id in unitOf) unitOf[id].visible = extra;
-  const can = layout === 'B' && c.id in ENDS;
+  const can = room() === 'B' && c.id in ENDS;
   $('end').disabled = !can; $('end').setAttribute('aria-pressed', extra && can);
   $('end').textContent = 'End unit for worn clothes' + (can ? ' · +$' + (whiteUnit(c) ? 100 : 110) : ' (PAX 250 only)');
   $('inside').disabled = !c.frames; $('inside').setAttribute('aria-pressed', inside && !!c.frames);
