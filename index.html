@@ -221,6 +221,8 @@ chair(g, 106, 433, '-z'); chair(g, 196, 433, '-z');
 drawers(g, 34, 471); drawers(g, 237, 471);
 setup(g, 33, 470, 120, 60, '-z', '#8ec5e8'); sewing(g, 190, 495);
 cabinet(g, 217, 360); dryer(g);
+box(g, 112, 36, 30, 30, 41, 5, '#f1e6cb'); [[2,2],[25,2],[2,25],[25,25]].forEach(p => box(g, 112+p[0], 36+p[1], 3, 3, 0, 41, '#cdbf9f'));
+box(g, 153.5, 39, 1.5, 20, 60, 90, '#cdbf9f'); box(g, 152.8, 41, .7, 16, 63, 84, '#cfe3ee');
 tower(g, 16, 492); toy(g, 196, 253, '#b98a62', 'round', -1); toy(g, 190, 286, '#ffffff', 'long', -1);
 wardrobe(g, 155, 0, '+z'); wardrobe(g, 215, 0, '+z');
 lamp(g, 0, 120); bin(g, 114, 515);
