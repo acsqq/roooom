@@ -165,6 +165,10 @@ function bed(g, x, z, head) {
     box(g, x, z, 166, 6, 0, 100, '#e8a7b8'); box(g, x, z+6, 166, 203, 16, 22, '#e8a7b8');
     box(g, x+8, z+8, 150, 198, 38, 18, '#fbe0e7'); box(g, x+9, z+70, 148, 137, 56, 4, '#f3a6bd');
     [16, 92].forEach(o => box(g, x+o, z+14, 58, 38, 56, 11, '#fdeef2'));
+  } else if (head === 'left') {
+    box(g, x, z, 6, 166, 0, 100, '#e8a7b8'); box(g, x+6, z, 203, 166, 16, 22, '#e8a7b8');
+    box(g, x+8, z+8, 198, 150, 38, 18, '#fbe0e7'); box(g, x+68, z+9, 137, 148, 56, 4, '#f3a6bd');
+    [16, 92].forEach(o => box(g, x+14, z+o, 38, 58, 56, 11, '#fdeef2'));
   } else {
     box(g, x+203, z, 6, 166, 0, 100, '#e8a7b8'); box(g, x, z, 203, 166, 16, 22, '#e8a7b8');
     box(g, x+3, z+8, 198, 150, 38, 18, '#fbe0e7'); box(g, x+4, z+9, 137, 148, 56, 4, '#f3a6bd');
@@ -230,7 +234,8 @@ function sewing(g, cx, z) {
 // monitor, keyboard, mouse, mug and notebook; face = direction the screen looks
 function setup(g, x, z, w, d, face, wall) {
   // u runs along the desk, v from the back edge towards the chair
-  const P = (u, v, lu, lv, y, h, c) => face === '-z'
+  const k = (face === '-z' ? w : d) / 120; // squeeze spacing on shorter desks
+  const P = (u, v, lu, lv, y, h, c) => (u *= k, face === '-z')
     ? box(g, x+w-u-lu, z+d-v-lv, lu, lv, y, h, c)
     : box(g, x+v, z+u, lv, lu, y, h, c);
   P(50, 6, 22, 16, 75, 1.5, '#2f3338'); P(59, 9, 4, 3, 76, 16, '#2f3338');
@@ -305,10 +310,12 @@ box(v, 153.5, 39, 1.5, 20, 60, 90, '#cdbf9f'); box(v, 152.8, 41, .7, 16, 63, 84,
 lamp(g, 0, 120); bin(g, 114, 515);
 g = layouts.B;
 const bedB = new T.Group(), bedF = new T.Group(); g.add(bedB, bedF);
-bed(bedB, 66, 364, 'right'); bed(bedF, 109, 310, 'window'); lamp(bedF, 0, 420);
+bed(bedB, 66, 364, 'right'); bed(bedF, 0, 344, 'left'); lamp(bedF, 225, 300);
+const deskB = new T.Group(), deskF = new T.Group(); g.add(deskB, deskF);
+g = deskB;
 desk(g, 0, 105, 60, 120);
 // sit-stand desk: the top group moves up; a low drawer unit on castors stays on the floor underneath
-const second = new T.Group(); g.add(second); second.visible = false; // hidden for now
+const second = new T.Group(); deskB.add(second); second.visible = false; // hidden for now
 const lift = new T.Group(); second.add(lift);
 box(lift, 0, 230, 60, 120, 72, 3, WOOD);
 [240, 334].forEach(z => { box(second, 5, z, 50, 7, 0, 3, '#f2f2f0'); box(second, 24, z, 9, 7, 3, 62, '#f2f2f0'); box(lift, 25.5, z+1.5, 6, 4, 34, 38, '#dcdcda'); });
@@ -319,9 +326,17 @@ for (let y = 6; y < 66; y += 10) { box(g, 52, 113, 1, 26, y, 9, '#ffffff'); box(
 [[10, 114], [10, 134], [46, 114], [46, 134]].forEach(([x, z]) => box(g, x, z, 4, 4, 0, 4, '#3d434a'));
 chair(g, 97, 180, '+x'); chair(second, 97, 290, '+x');
 setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(lift, 0, 230, 60, 120, '+x', '#8ec5e8');
-tower(g, 16, 338); toy(g, 196, 430, '#b98a62', 'round', -1); toy(g, 190, 463, '#ffffff', 'long', -1);
+tower(g, 16, 338); toy(bedB, 196, 430, '#b98a62', 'round', -1); toy(bedB, 190, 463, '#ffffff', 'long', -1);
+// Feng Shui: two 100 x 60 desks, HELMER under the first
+g = deskF;
+[90, 190].forEach((z, i) => { desk(g, 0, z, 60, 100); chair(g, 97, z+50, '+x'); setup(g, 0, z, 60, 100, '+x', i ? '#8ec5e8' : '#b9a7e0'); });
+box(g, 8, 93, 44, 28, 4, 65, '#f4f3ef');
+for (let y = 6; y < 66; y += 10) { box(g, 52, 94, 1, 26, y, 9, '#ffffff'); box(g, 53, 102, 1, 10, y+6, 1.5, '#8a9199'); }
+tower(g, 16, 310);
+g = layouts.B;
+toy(bedF, 79, 410, '#b98a62', 'round', 1); toy(bedF, 85, 443, '#ffffff', 'long', 1);
 variant('B', 'now'); wardrobe(v, 215, 175, '-x'); wardrobe(v, 215, 236, '-x');
-lamp(bedB, 225, 300); bin(g, 15, 375);
+lamp(bedB, 225, 300); bin(bedB, 15, 375); bin(bedF, 245, 500);
 const OAK = '#c9ab83', SHELF = '#e6d3b4', DOOR = '#efece4', METAL = '#6f767e';
 // face '-x' = on the right wall (u runs along z); '+z' = on the door wall (u runs along x). o = distance from the wall
 function placer(g, face, at) {
@@ -384,7 +399,7 @@ const PLANNER = IKEA.replace('/sg/en/', '') + '/addon-app/storageone/pax/web/lat
 const LAYOUTS = {
   B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'Your table, with small drawers underneath.'},
   A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'},
-  F:  {name:'Feng Shui', note:'Head to the window (Southwest, your luck direction), out of line with the door.', warn:'Head is under the window. About 40 cm between the bed and the wardrobe end.'}
+  F:  {name:'Feng Shui', note:'Head to the desk wall (Northwest, your health direction), two 100 cm desks.', warn:'Doorway points toward the pillow. The headboard covers the power point near the window.'}
 };
 const COVERS = 'Covers the door’s power point. No hairdryer corner.';
 const CHOICES = [
@@ -504,6 +519,9 @@ function shop() {
     add(link(IKEA + 'p/alex-storage-unit-white-30563753', 'ALEX cupboard with door'), 'For yarn, under the second desk', 89.9);
     add('Tabletop and legs', 'For the second desk, 120 × 60', null);
     if (c.id === 'now') add('Stool, mirror and hairdryer holder', 'By the door', null);
+  } else if (layout === 'F') {
+    add('Desk, 100 × 60, × 2', 'Both along the desk wall', null);
+    add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under desk 1', 69.9);
   } else {
     if (second.visible) add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
     add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under your 120 cm table', 69.9);
@@ -515,14 +533,14 @@ function shop() {
   $('shop').innerHTML = '<h2>' + LAYOUTS[layout].name + ' · ' + c.name.replace(' ★', '') + '</h2><table><tr><th>Item</th><th>Price</th></tr>' +
     rows.map(r => '<tr><td>' + r.item + '<br><small>' + r.detail + '</small></td><td>' + (r.price === null ? 'to check' : money(r.price)) + '</td></tr>').join('') +
     '</table><p class="total">Priced so far: ' + money(total) + '</p><p>' + open + ' item(s) still to price. Prices were noted on 29 December 2026 and can change.</p>' +
-    '<p><b>Already yours:</b> MALM queen bed, 120 cm table, lamp, bin' + (c.id === 'now' ? ', two wardrobes.' : '.') + '</p>';
+    '<p><b>Already yours:</b> MALM queen bed' + (layout === 'F' ? '' : ', 120 cm table') + ', lamp, bin' + (c.id === 'now' ? ', two wardrobes.' : '.') + '</p>';
 }
 function refresh() {
   const c = choice(); picks[layout] = c.id;
   for (const k in layouts) layouts[k].visible = k === room();
-  bedB.visible = layout !== 'F'; bedF.visible = layout === 'F';
-  $('stand').style.display = room() === 'B' && second.visible ? '' : 'none';
-  $('second').style.display = room() === 'B' ? '' : 'none';
+  bedB.visible = deskB.visible = layout !== 'F'; bedF.visible = deskF.visible = layout === 'F';
+  $('stand').style.display = layout === 'B' && second.visible ? '' : 'none';
+  $('second').style.display = layout === 'B' ? '' : 'none';
   $('second').textContent = second.visible ? 'Hide desk 2' : 'Show desk 2';
   for (const id in variants[room()]) variants[room()][id].visible = id === c.id;
   for (const id in doorsOf) doorsOf[id].visible = !inside;
