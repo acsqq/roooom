@@ -381,6 +381,7 @@ const CHOICES = [
   {id:'200', name:'PAX 200 cm', size:'100 + 100', price:320, frames:[[100,'hang'],[100,'fold']], fits:['B'], note:'One side to hang, one to fold.'},
   {id:'175', name:'PAX 175 cm', size:'100 + 75', price:300, frames:[[100,'hang'],[75,'fold']], fits:['B'], note:'The calmest choice.'},
   {id:'L', name:'PAX L-shape', size:'210 × 110', price:680, frames:[[111,'corner'],[100,'fold'],[50,'sew']], fits:['B'], note:'Uses the corner. Corner shelves are harder to reach.'},
+  {id:'L236', name:'PAX L, 236 cm tall', size:'110 × 205, design 34WB9BQ', price:1110, warn:true, url:'https://www.ikea.com/addon-app/storageone/pax/web/latest/sg/en/?vpcSource=clipboard#/vpc/34WB9BQ', fits:['B'], note:'May hit the aircon. No push-to-open. Interiors not included.'},
   {id:'flisberget', name:'PAX Flisberget', size:'150 cm', price:595, url:IKEA + 'p/pax-flisberget-wardrobe-combination-white-off-white-s19625111/', fits:['A2','B'], note:{A2:COVERS, B:'Panelled off-white doors.'}},
   {id:'forsand', name:'PAX Forsand', size:'150 cm', price:565, url:IKEA + 'p/pax-forsand-wardrobe-white-white-s99501022/', fits:['A2','B'], note:{A2:COVERS, B:'Plain white doors.'}}
 ];
@@ -392,7 +393,23 @@ for (const c of CHOICES.filter(c => c.frames)) {
   if (c.id === 'L') { cornerUnit(v, doors); frame(v, doors, '-x', 111, 100, 'fold'); frame(v, doors, '+z', 165, 50, 'sew'); box(v, 163.5, 0, 1.5, 58, 0, 201, OAK); }
   else { let at = 0; for (const [w, kind] of c.frames) { frame(v, doors, '-x', at, w, kind); at += w; } }
 }
-for (const c of CHOICES.filter(c => c.url)) for (const k of c.fits) { variant(k, c.id); product(v, WARDROBES[c.id], ...SPOTS[k]); }
+for (const c of CHOICES.filter(c => c.url && c.id !== 'L236')) for (const k of c.fits) { variant(k, c.id); product(v, WARDROBES[c.id], ...SPOTS[k]); }
+
+// the user's tall L-shape: corner unit along the door wall, 100 + 25 cm and the end unit along the right wall
+{
+  variant('B', 'L236'); const doors = new T.Group(); v.add(doors); doorsOf.L236 = doors;
+  const H2 = 236, DR = '#d9d5cd';
+  box(v, 164.5, 0, 110.5, 1, 0, H2, SHELF); box(v, 274, 0, 1, 183, 0, H2, SHELF);
+  [[164.5, 0, 2, 58], [273, 0, 2, 58], [217, 58, 58, 2], [217, 156, 58, 2], [217, 181, 58, 2]].forEach(([x, z, w, d]) => box(v, x, z, w, d, 0, H2, OAK));
+  [0, 234].forEach(y => { box(v, 165, 0, 110, 58, y, y ? 2 : 8, OAK); box(v, 217, 58, 58, 125, y, y ? 2 : 8, OAK); });
+  [45, 85, 125, 190].forEach(y => box(v, 167, 1, 50, 55, y, 2, SHELF));
+  box(v, 244, 60, 3, 96, 205, 2, METAL); box(v, 218, 60, 55, 96, 215, 2, SHELF);
+  box(doors, 164.8, 58, 52, 2, 8, 226, DR);
+  [[58.3, 49.4], [108.3, 49.4]].forEach(([z, d]) => box(doors, 215, z, 2, d, 8, 226, DR));
+  box(doors, 215, 158.3, 2, 24.4, 8, 226, '#c3d0d8');
+  box(v, 217, 183, 58, 1.2, 0, H2, OAK); box(v, 217, 183, 1.8, 20, 0, H2, OAK); box(v, 273.2, 183, 1.8, 20, 0, H2, OAK);
+  [[0, 8], [40, 2], [160, 2], [185, 2], [210, 2], [234, 2]].forEach(([y, h]) => box(v, 217, 183, 58, 20, y, h, OAK));
+}
 
 // add-on end unit, 58 wide x 20 deep, on the window end of a PAX run; slim laundry basket below
 const ENDS = {'250':250, '200':200, '175':175, L:211, flisberget:280, forsand:280};
@@ -458,14 +475,15 @@ function cards() {
   for (const c of CHOICES) {
     const ok = c.fits.includes(layout), note = !ok ? 'Doesn’t fit here: the bed is in the way.' : typeof c.note === 'string' ? c.note : c.note[layout];
     const price = c.price ? money(c.price) + (c.frames ? ' frames' : '') : 'owned';
-    const b = el0('button', 'card', '<b><span>' + c.name + '</span><span>' + price + '</span></b><small>' + c.size + '</small><small' + (note === COVERS ? ' class="warn"' : '') + '>' + note + '</small>');
+    const b = el0('button', 'card', '<b><span>' + c.name + '</span><span>' + price + '</span></b><small>' + c.size + '</small><small' + (note === COVERS || (c.warn && ok) ? ' class="warn"' : '') + '>' + note + '</small>');
     b.disabled = !ok; b.setAttribute('aria-pressed', c.id === choice().id); b.onclick = () => { picks[layout] = c.id; refresh(); }; Wd.appendChild(b);
   }
 }
 function shop() {
   const c = choice(), rows = [];
   const add = (item, detail, price) => rows.push({item, detail, price});
-  if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors and doors extra' : ' · handles sold separately'), c.price);
+  if (c.id === 'L236') add(link(c.url, 'PAX L-shape, 236 cm, with end unit'), 'Frames, corner unit, doors, mirror door and hinges. Interiors and handles not included', 1110);
+  else if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors and doors extra' : ' · handles sold separately'), c.price);
   if (c.id === '250') add(link(PLANNER, 'Doors, mirror door and interiors'), 'As in your IKEA design', null);
   if (c.frames && c.id !== 'L') { const n = c.frames.reduce((t, f) => t + (f[1] === 'm50' ? 0 : Math.round(f[0]/50)), 0);
     add(link(IKEA + 'p/komplement-push-opener-80630038/', 'KOMPLEMENT push openers × ' + n), 'Push to open, no knobs · $8 each, one per door' + (c.id === '250' ? '. Mirror door keeps its own handle' : ''), n*8); }
