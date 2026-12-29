@@ -331,7 +331,7 @@ function frame(g, doors, face, at, w, kind) {
   const n = Math.round(w/50), dw = w/n; // doors are about 50 cm; a 75 cm frame takes two of 37.5 cm
   const Q = placer(doors, face, at), leaves = n;
   for (let k = 0; k < leaves; k++) {
-    if (kind === 'm50') Q(k*dw+.3, D2, dw-.6, 2, 8, 191, '#c3d0d8');
+    if (kind === 'm50') { Q(k*dw+.3, D2, dw-.6, 2, 8, 191, '#c3d0d8'); Q(dw-5, D2+2, 2, 2, 96, 12, METAL); }
     else {
     Q(k*dw+.3, D2, dw-.6, 2, 8, 191, DOOR);
     [[14, 62], [80, 56], [140, 54]].forEach(([y, h]) => Q(k*dw+6, D2+2, dw-12, .5, y, h, DOOR));
@@ -455,8 +455,8 @@ function shop() {
   const add = (item, detail, price) => rows.push({item, detail, price});
   if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors and doors extra' : ' · handles sold separately'), c.price);
   if (c.id === '250') add(link(PLANNER, 'Doors, mirror door and interiors'), 'As in your IKEA design', null);
-  if (c.frames && c.id !== 'L') { const n = c.frames.reduce((t, f) => t + Math.round(f[0]/50), 0);
-    add(link(IKEA + 'p/komplement-push-opener-80630038/', 'KOMPLEMENT push openers × ' + n), 'Push to open, no knobs · $8 each, one per door', n*8); }
+  if (c.frames && c.id !== 'L') { const n = c.frames.reduce((t, f) => t + (f[1] === 'm50' ? 0 : Math.round(f[0]/50)), 0);
+    add(link(IKEA + 'p/komplement-push-opener-80630038/', 'KOMPLEMENT push openers × ' + n), 'Push to open, no knobs · $8 each, one per door' + (c.id === '250' ? '. Mirror door keeps its own handle' : ''), n*8); }
   if (extra && layout === 'B' && c.id in ENDS) {
     add(link(whiteUnit(c) ? PLANNER : IKEA + 'p/pax-add-on-end-unit-oak-effect-90603845', 'PAX add-on end unit, ' + (whiteUnit(c) ? 'white' : 'oak effect')), '58 wide × 20 deep × 201 cm', whiteUnit(c) ? 100 : 110);
     add('Slim laundry basket', 'No more than about 17 cm deep', null);
