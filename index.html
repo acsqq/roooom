@@ -313,6 +313,16 @@ function frame(g, doors, face, at, w, kind) {
   const rail = y => P(2, 28, i, 3, y, 2, METAL);
   const colours = ['#f3a6bd', '#b9a7e0', '#8ec5e8', '#f7dc8b', '#8fbfae', '#8b929a'];
   const clothes = (from, to, y, h) => { for (let u = from, n = 0; u < to; u += 8, n++) { P(u+2, 12, 4, 34, y, h, colours[n%6]); P(u+3.5, 28, 1, 2, y+h, 4, METAL); } };
+  const basket = (u, wd, y) => { P(u, 4, wd, 50, y, 2, METAL); [u, u+wd-1].forEach(e => P(e, 4, 1, 50, y, 15, METAL)); P(u, 53, wd, 1, y+14, 1.5, METAL); P(u+3, 14, wd-6, 30, y+2, 8, '#4a4d55'); };
+  if (kind === 'm50' || kind === 'm100') {
+    basket(3, i-2, 11); [34, 54, 74].forEach(drawer); shelf(95); rail(188); clothes(4, w-8, 112, 72);
+    if (kind === 'm50') { P(8, 16, w-16, 24, 97, 6, '#fdfdfd'); P(8, 18, 10, 18, 103, 14, '#fdfdfd'); P(8, 20, w-18, 14, 115, 7, '#fdfdfd'); }
+    else { pile(12, 97, colours[1]); pile(w-34, 97, colours[5]); }
+  }
+  if (kind === 'split') {
+    shelf(90); rail(188); clothes(4, w-8, 108, 76); P(w/2-1, 1, 2, 55, 8, 82, OAK);
+    P(2, 28, w/2-3, 3, 80, 2, METAL); [14, 39, 64].forEach(y => basket(w/2+2, w/2-5, y));
+  }
   if (kind === 'hang') { drawer(10); drawer(29); shelf(48); shelf(172); rail(160); clothes(4, w-10, 70, 86); pile(8, 174, colours[1]); pile(w-28, 174, colours[2]); }
   if (kind === 'fold') { [10, 29, 48, 67].forEach(drawer); [88, 116, 144, 172].forEach((y, k) => { shelf(y); pile(8, y+2, colours[k]); pile(w-28, y+2, colours[k+1]); }); }
   if (kind === 'sew') { [38, 68, 98, 128, 158].forEach((y, k) => { shelf(y); if (k !== 1) pile((w-18)/2, y+2, colours[k]); }); pile((w-18)/2, 10, colours[5]);
@@ -320,8 +330,11 @@ function frame(g, doors, face, at, w, kind) {
   const n = Math.round(w/50), dw = w/n; // doors are about 50 cm; a 75 cm frame takes two of 37.5 cm
   const Q = placer(doors, face, at), leaves = n;
   for (let k = 0; k < leaves; k++) {
+    if (kind === 'm50') Q(k*dw+.3, D2, dw-.6, 2, 8, 191, '#c3d0d8');
+    else {
     Q(k*dw+.3, D2, dw-.6, 2, 8, 191, DOOR);
     [[14, 62], [80, 56], [140, 54]].forEach(([y, h]) => Q(k*dw+6, D2+2, dw-12, .5, y, h, DOOR));
+    }
     Q(k*dw + (k % 2 ? 3 : dw-6), D2+2.5, 3, 2, 96, 14, METAL);
   }
 }
@@ -346,13 +359,13 @@ const PLANNER = IKEA.replace('/sg/en/', '') + '/addon-app/storageone/pax/web/lat
 
 // ---- data ----
 const LAYOUTS = {
-  A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'},
-  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'No hobby storage at the desks yet.'}
+  B:  {name:'Window Bed', note:'Bed under the window, desks along the left wall.', warn:'No hobby storage at the desks yet.'},
+  A2: {name:'Window Desks', note:'Two desks under the window, storage for your hobbies.', warn:'Tight behind the chairs (about 45 cm). Warm at the desks in some months.'}
 };
 const COVERS = 'Covers the door’s power point. No hairdryer corner.';
 const CHOICES = [
   {id:'now', name:'Your two wardrobes', size:'120 cm', price:0, fits:['A2','B'], note:{A2:'Keeps the power point and hairdryer corner free.', B:'What you have today.'}},
-  {id:'250', name:'PAX 250 cm ★', size:'100 + 100 + 50', price:440, frames:[[100,'hang'],[100,'fold'],[50,'sew']], fits:['B'], note:'Most storage in one flat line, with a sewing machine shelf.'},
+  {id:'250', name:'PAX 250 cm ★', size:'50 mirror + 100 + 100', price:440, frames:[[50,'m50'],[100,'m100'],[100,'split']], fits:['B'], note:'Your IKEA design: mirror door by the entrance, drawers and baskets.'},
   {id:'200', name:'PAX 200 cm', size:'100 + 100', price:320, frames:[[100,'hang'],[100,'fold']], fits:['B'], note:'One side to hang, one to fold.'},
   {id:'175', name:'PAX 175 cm', size:'100 + 75', price:300, frames:[[100,'hang'],[75,'fold']], fits:['B'], note:'The calmest choice.'},
   {id:'L', name:'PAX L-shape', size:'210 × 110', price:680, frames:[[111,'corner'],[100,'fold'],[50,'sew']], fits:['B'], note:'Uses the corner. Corner shelves are harder to reach.'},
@@ -387,8 +400,8 @@ let extra = true;
 const whiteUnit = c => c.id === 'flisberget' || c.id === 'forsand';
 
 // ---- state ----
-let layout = 'A2', picks = {A2:'now', B:'250'}, inside = false, focus = false;
-try { const s = JSON.parse(localStorage.getItem('studio')); if (LAYOUTS[s.layout]) { layout = s.layout; picks = s.picks; extra = s.extra !== false; } } catch (e) {}
+let layout = 'B', picks = {A2:'now', B:'250'}, inside = false, focus = false;
+try { const s = JSON.parse(localStorage.getItem('studio2')); if (LAYOUTS[s.layout]) { layout = s.layout; picks = s.picks; extra = s.extra !== false; } } catch (e) {}
 const choice = () => CHOICES.find(c => c.id === picks[layout] && c.fits.includes(layout)) || CHOICES[0];
 
 // ---- 3D view ----
@@ -441,6 +454,7 @@ function shop() {
   const c = choice(), rows = [];
   const add = (item, detail, price) => rows.push({item, detail, price});
   if (c.id !== 'now') add(c.url ? link(c.url, c.name) : link(PLANNER, c.name + ' frames'), c.size + (c.frames ? ' · interiors, doors and handles extra' : ' · handles sold separately'), c.price);
+  if (c.id === '250') add(link(PLANNER, 'Doors, mirror door, interiors and handles'), 'As in your IKEA design', null);
   if (extra && layout === 'B' && c.id in ENDS) {
     add(link(whiteUnit(c) ? PLANNER : IKEA + 'p/pax-add-on-end-unit-oak-effect-90603845', 'PAX add-on end unit, ' + (whiteUnit(c) ? 'white' : 'oak effect')), '58 wide × 20 deep × 201 cm', whiteUnit(c) ? 100 : 110);
     add('Slim laundry basket', 'No more than about 17 cm deep', null);
@@ -470,7 +484,7 @@ function refresh() {
   $('end').textContent = 'End unit for worn clothes' + (can ? ' · +$' + (whiteUnit(c) ? 100 : 110) : ' (PAX in Window Bed)');
   $('inside').disabled = !c.frames; $('inside').setAttribute('aria-pressed', inside && !!c.frames);
   $('focus').setAttribute('aria-pressed', focus);
-  try { localStorage.setItem('studio', JSON.stringify({layout, picks, extra})); } catch (e) {}
+  try { localStorage.setItem('studio2', JSON.stringify({layout, picks, extra})); } catch (e) {}
   cards(); shop(); paint(); place();
 }
 const CHECKS = [
