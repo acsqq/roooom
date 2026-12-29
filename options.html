@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bedroom 3: 3 two-desk options</title>
+<style>
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#faf8f6;color:#2e2a27}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:14px 0 4px}p{margin:4px 0}
+nav,.v{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;padding:8px 14px;border:1px solid #d9d0c8;border-radius:8px;background:#fff;color:inherit}
+button.on{background:#2e2a27;color:#fff;border-color:#2e2a27}
+#plan svg{width:100%;max-width:400px;display:block;margin:0 auto}
+#three{height:420px;display:none;touch-action:none;background:#ece7e2;border-radius:12px;overflow:hidden}
+ul{padding-left:18px}.warn{background:#fdf0dc;border-radius:8px;padding:10px 12px}
+</style></head><body><main>
+<h1>Two desks that stay put</h1>
+<p>All three use the same things: queen MALM bed, PAX 250 wardrobe with end unit, two desks. Every desk faces Northwest (your health direction).</p>
+<nav id="tabs"></nav>
+<div id="info"></div>
+<div class="v"><button id="bplan" class="on">Plan</button><button id="b3d">3D</button></div>
+<div id="plan"></div><div id="three"></div>
+<p><small>Sizes assume a room of 275 × 530 cm and estimated juts. Measure before buying.</small></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const W=275,D=530;
+// r(name, x, z, w, d, y, height, colour, label). x from desk wall, z from door wall
+const r=(n,x,z,w,d,y,h,c,l)=>({n,x,z,w,d,y,h,c,l});
+const fixed=[r('jut1',0,0,20,90,0,260,'#c9c4bd'),r('jut2',0,510,30,20,0,260,'#c9c4bd'),r('door',20,0,4,90,0,210,'#b08a66')];
+const desk=(i,z,len)=>[r('desk'+i,0,z,60,len,72,3,'#d9bd8c','Desk '+i),r('chair'+i,73,z+len/2-24,48,48,0,50,'#efe0bd','Chair')];
+function bed(head,x,z){
+  const P='#e8a7b8',Q='#fbe0e7';
+  const vertical=head==='SW'||head==='NE', w=vertical?166:209, d=vertical?209:166;
+  const out=[r('bed',x,z,w,d,0,38,P,'Bed'),r('mattress',x+4,z+4,w-8,d-8,38,16,Q)];
+  if(head==='SW'){out.push(r('headboard',x,z+d-6,w,6,0,100,'#c9718a'));[14,94].forEach(o=>out.push(r('pillow',x+o,z+d-52,58,36,54,11,'#fff')));}
+  if(head==='NE'){out.push(r('headboard',x,z,w,6,0,100,'#c9718a'));[14,94].forEach(o=>out.push(r('pillow',x+o,z+16,58,36,54,11,'#fff')));}
+  if(head==='NW'){out.push(r('headboard',x,z,6,d,0,100,'#c9718a'));[14,94].forEach(o=>out.push(r('pillow',x+16,z+o,36,58,54,11,'#fff')));}
+  return out;
+}
+const robe=(z)=>[r('end',215,z,60,20,0,201,'#d8cfc2'),r('wardrobe',215,z+20,60,250,0,201,'#efece4','PAX 250')];
+const robeA=[r('wardrobe',215,0,60,250,0,201,'#efece4','PAX 250'),r('end',215,250,60,20,0,201,'#d8cfc2')];
+const OPTIONS=[
+ {name:'1. Luck first',head:'SW',where:'Head to the window, Southwest (luck)',items:[...desk(1,95,120),...desk(2,215,120),...bed('SW',109,310),...robeA],
+  good:['Your best direction, and you put luck on top','Two full 120 cm desks','Doorway does not point at the bed'],
+  bad:['Head is under the window: heat, and weak support in feng shui','Only 40 cm between bed and end unit']},
+ {name:'2. Health',head:'NW',where:'Head to the desk wall, Northwest (health)',items:[...desk(1,90,100),...desk(2,190,100),...bed('NW',30,364),r('ledge',0,364,30,146,97,3,'#d9bd8c','Ledge'),...robeA],
+  good:['Bed stays along the window, clear floor in the middle','Headboard backs a wall, not glass','About 74 cm between desk 2 and bed'],
+  bad:['Desks shrink to 100 cm','Doorway points toward your pillow from across the room']},
+ {name:'3. Study and space',head:'NE',where:'Head to the door wall, Northeast (study)',items:[...bed('NE',109,0),...desk(1,250,120),...desk(2,375,120),...robe(220)],
+  good:['Two full 120 cm desks with the most room around them','Bed is beside the door, so the door never faces your head','Bed is much less visible from outside the room'],
+  bad:['Aircon is right above your head: cold air, and disliked in feng shui','Very tight: the bed needs 166 cm beside the door and the model has 165','Headboard covers the power point by the door']}
+];
+let cur=0,mode='plan';
+const $=i=>document.getElementById(i);
+function plan(o){
+  // door wall at the bottom, wardrobe on the left, desks on the right
+  const rect=(a,extra)=>`<rect x="${W-a.x-a.w+10}" y="${D-a.z-a.d+30}" width="${a.w}" height="${a.d}" fill="${a.c}" stroke="#776" stroke-width=".8"${extra||''}/>`;
+  const all=[...fixed,...o.items];
+  const labels=all.filter(a=>a.l).map(a=>{const x=W-a.x-a.w/2+10,y=D-a.z-a.d/2+34;return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="#2e2a27"${a.n==='wardrobe'||a.n==='ledge'?` transform="rotate(-90 ${x} ${y-4})"`:''}>${a.l}</text>`}).join('');
+  return `<svg viewBox="0 0 295 590" role="img" aria-label="Top view of option ${o.name}">
+  <rect x="10" y="30" width="${W}" height="${D}" fill="#fff" stroke="#555" stroke-width="3"/>
+  <line x1="30" y1="30" x2="265" y2="30" stroke="#5a9fd4" stroke-width="7"/>
+  <line x1="${W-110+10}" y1="560" x2="${W-20+10}" y2="560" stroke="#d4537e" stroke-width="7"/>
+  <rect x="${W-228+10}" y="551" width="100" height="9" fill="#cfd6dc"/>
+  ${all.map(a=>rect(a)).join('')}${labels}
+  <g font-size="12" fill="currentColor" text-anchor="middle"><text x="147" y="18">Window (SW)</text><text x="220" y="580">Door (NE)</text><text x="90" y="580">Aircon above</text></g></svg>`;
+}
+let R,scene,cam,grp,th=0.5,ph=0.9,dist=720;
+function init3d(){
+  R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('three').appendChild(R.domElement);
+  scene=new THREE.Scene();scene.background=new THREE.Color('#ece7e2');cam=new THREE.PerspectiveCamera(45,1,1,3000);
+  scene.add(new THREE.HemisphereLight('#ffffff','#b9aea2',.85));const s=new THREE.DirectionalLight('#ffffff',.35);s.position.set(200,500,-150);scene.add(s);
+  let p=null;const el=R.domElement;
+  el.onpointerdown=e=>{p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointerup=el.onpointercancel=()=>p=null;
+  el.onpointermove=e=>{if(!p)return;th-=(e.clientX-p[0])*.008;ph=Math.max(.05,Math.min(1.35,ph-(e.clientY-p[1])*.008));p=[e.clientX,e.clientY];draw()};
+  el.onwheel=e=>{e.preventDefault();dist=Math.max(350,Math.min(1200,dist+e.deltaY));draw()};
+}
+function mesh(a){const m=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,a.d),new THREE.MeshLambertMaterial({color:a.c}));
+  // camera looks in from the door, so small x (desk wall) appears on the right
+  m.position.set(a.x+a.w/2-W/2,a.y+a.h/2,a.z+a.d/2-D/2);grp.add(m)}
+function build(o){
+  if(grp)scene.remove(grp);grp=new THREE.Group();scene.add(grp);
+  mesh(r('floor',0,0,W,D,-4,4,'#e9e7e3'));mesh(r('window',20,D-2,235,2,100,120,'#a9d2f0'));
+  mesh(r('aircon',128,0,100,22,230,30,'#eef0f2'));fixed.forEach(mesh);
+  o.items.forEach(a=>{if(a.n.startsWith('desk')){mesh(a);[[2,2],[a.w-6,2],[2,a.d-6],[a.w-6,a.d-6]].forEach(q=>mesh(r('leg',a.x+q[0],a.z+q[1],4,4,0,72,'#f2f2f0')));
+      mesh(r('screen',a.x+6,a.z+a.d/2-27,3,54,82,32,'#2c3038'));}
+    else if(a.n.startsWith('chair')){mesh(r('seat',a.x,a.z,a.w,a.d,45,7,a.c));mesh(r('back',a.x+a.w-5,a.z+3,5,a.d-6,52,48,a.c));mesh(r('post',a.x+20,a.z+20,8,8,0,45,'#cdbf9f'));}
+    else mesh(a)});
+  draw();
+}
+function draw(){if(mode!=='3d')return;const w=$('three').clientWidth,h=420;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+  cam.position.set(dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph),-dist*Math.sin(ph)*Math.cos(th));cam.lookAt(0,40,0);R.render(scene,cam)}
+function show(){
+  const o=OPTIONS[cur];
+  $('tabs').innerHTML='';OPTIONS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.name;if(i===cur)b.className='on';b.onclick=()=>{cur=i;show()};$('tabs').appendChild(b)});
+  $('info').innerHTML=`<h2>${o.where}</h2><ul>${o.good.map(t=>`<li>${t}</li>`).join('')}</ul><div class="warn"><b>Trade-offs:</b> ${o.bad.join('. ')}.</div>`;
+  $('plan').innerHTML=plan(o);$('plan').style.display=mode==='plan'?'':'none';$('three').style.display=mode==='3d'?'block':'none';
+  $('bplan').className=mode==='plan'?'on':'';$('b3d').className=mode==='3d'?'on':'';
+  if(window.THREE&&mode==='3d'){if(!R)init3d();build(o)}
+}
+$('bplan').onclick=()=>{mode='plan';show()};$('b3d').onclick=()=>{mode='3d';show()};
+if(!window.THREE)$('b3d').style.display='none';
+addEventListener('resize',()=>R&&draw());
+show();
+</script></body></html>
