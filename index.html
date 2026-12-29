@@ -130,6 +130,11 @@ box(scene, 0, 0, 20, 90, 0, H, '#eceae6');
 box(scene, 0, 510, 30, 20, 0, H, '#eceae6');
 box(scene, 20, 0, 4, 90, 0, 210, '#b08a66');
 box(scene, 24, 74, 3, 8, 100, 3, '#555b62');
+// tile skirting: a 10 cm strip along the foot of each wall
+const SKIRT = '#d6d3cd';
+box(west, 0, 90, 1.5, 420, 0, 10, SKIRT); box(east, W-1.5, 0, 1.5, D, 0, 10, SKIRT);
+box(north, 110, 0, W-110, 1.5, 0, 10, SKIRT); box(south, 30, D-1.5, W-30, 1.5, 0, 10, SKIRT);
+box(scene, 0, 508.5, 30, 1.5, 0, 10, SKIRT); box(scene, 30, 510, 1.5, 20, 0, 10, SKIRT);
 
 const WOOD = '#e2cda6', CARC = '#f7f7f5', MALM = '#cbb594';
 function desk(g, x, z, w, d) {
