@@ -12,7 +12,7 @@ button.on{background:#2e2a27;color:#fff;border-color:#2e2a27}
 ul{padding-left:18px}.warn{background:#fdf0dc;border-radius:8px;padding:10px 12px}
 </style></head><body><main>
 <h1>Two desks that stay put</h1>
-<p>All four use the same things: queen MALM bed, PAX 250 wardrobe with end unit, two desks. Every desk faces a good direction.</p>
+<p>All use the same things: queen MALM bed, PAX 250 wardrobe with end unit, two desks. Every desk faces a good direction.</p>
 <nav id="tabs"></nav>
 <div id="info"></div>
 <div class="v"><button id="bplan" class="on">Plan</button><button id="b3d">3D</button></div>
@@ -47,15 +47,19 @@ const OPTIONS=[
  {name:'2. Health',head:'NW',where:'Head to the desk wall, Northwest (health)',items:[...desk(1,90,120),...desk(2,210,120),...bed('NW',0,344),...robeA],
   good:['Two full 120 cm desks','Whole headboard sits flat against a solid wall','20 cm gap by the window for heat and curtains'],
   bad:['Desk 2 ends only 14 cm before the bed, so that corner is tight','Doorway points toward your pillow from across the room','Headboard covers the power point near the window']},
- {name:'3. Recommended',head:'NW',where:'Head to the desk wall (health), one desk on the door wall (study)',
+ {name:'3. Study',head:'NW',where:'Head to the desk wall (health), one desk on the door wall (study)',
   items:[r('deskZ1',110,0,120,60,72,3,'#d9bd8c','Desk 1'),r('chairZ1',146,72,48,48,0,50,'#efe0bd','Chair'),...desk(2,180,120),...bed('NW',0,344),r('wardrobe',215,62,60,250,0,201,'#efece4','PAX 250'),r('end',215,312,60,20,0,201,'#d8cfc2')],
   good:['Nothing above your head: the aircon is over desk 1 instead','Two full 120 cm desks, neither crowding the bed','Headboard sits flat on a solid wall, away from the window','Desk 1 faces Northeast (study), desk 2 Northwest (health)'],
   bad:['A leak would drip onto desk 1, so keep electronics forward, and move the desk for servicing','The wardrobe door nearest desk 1 will knock its chair if someone is sitting there','Doorway points toward your pillow from across the room','Headboard covers the power point near the window']},
  {name:'4. Relationships',head:'W',where:'Bed angled so your head points West (relationships)',items:[...desk(1,90,100),...desk(2,190,100),...angled(bed('NW',33,317),137.5,400),...robeA],
   good:['The only way to point your head West in this room','Both desks still fit, with about 35 cm behind chair 2'],
-  bad:['Gaps behind the headboard need a solid corner shelf, or feng shui counts it as no support','Hard to reach the window and curtains','Doorway points toward your pillow','Desks shrink to 100 cm']}
+  bad:['Gaps behind the headboard need a solid corner shelf, or feng shui counts it as no support','Hard to reach the window and curtains','Doorway points toward your pillow','Desks shrink to 100 cm']},
+ {name:'5. Recommended',head:'NW',where:'Desk 2 turned sideways as a divider, nothing under the aircon',
+  items:[...desk(1,90,120),r('deskS2',0,280,120,60,72,3,'#d9bd8c','Desk 2'),r('chairS2',66,228,48,48,0,50,'#efe0bd','Chair'),...bed('NW',0,344),r('wardrobe',215,25,60,250,0,201,'#efece4','PAX 250'),r('end',215,275,60,20,0,201,'#d8cfc2')],
+  good:['Nothing under the aircon, so leaks and servicing are no problem','Two full 120 cm desks','Desk 2 partly screens your pillow from the doorway (more with a raised back panel)','Head Northwest (health), desk 2 faces Southwest (luck), desk 1 Northwest (health)'],
+  bad:['Desk 2 sits with its back to the door, which feng shui dislikes','You get into bed from the wardrobe end; the window side is only 20 cm','Desk 2 needs a tidy back and cable run, since you see it from the bed','Headboard covers the power point near the window']}
 ];
-let cur=2,mode='plan';
+let cur=4,mode='plan';
 const $=i=>document.getElementById(i);
 function plan(o){
   // door wall at the bottom, wardrobe on the left, desks on the right
@@ -88,8 +92,8 @@ function build(o){
   mesh(r('floor',0,0,W,D,-4,4,'#e9e7e3'));mesh(r('window',20,D-2,235,2,100,120,'#a9d2f0'));
   mesh(r('aircon',128,0,100,22,230,30,'#eef0f2'));fixed.forEach(mesh);
   o.items.forEach(a=>{if(a.n.startsWith('desk')){mesh(a);[[2,2],[a.w-6,2],[2,a.d-6],[a.w-6,a.d-6]].forEach(q=>mesh(r('leg',a.x+q[0],a.z+q[1],4,4,0,72,'#f2f2f0')));
-      mesh(a.n.startsWith('deskZ')?r('screen',a.x+a.w/2-27,a.z+6,54,3,82,32,'#2c3038'):r('screen',a.x+6,a.z+a.d/2-27,3,54,82,32,'#2c3038'));}
-    else if(a.n.startsWith('chair')){mesh(r('seat',a.x,a.z,a.w,a.d,45,7,a.c));mesh(a.n.startsWith('chairZ')?r('back',a.x+3,a.z+a.d-5,a.w-6,5,52,48,a.c):r('back',a.x+a.w-5,a.z+3,5,a.d-6,52,48,a.c));mesh(r('post',a.x+20,a.z+20,8,8,0,45,'#cdbf9f'));}
+      mesh(a.n.startsWith('deskS')?r('screen',a.x+a.w/2-27,a.z+a.d-9,54,3,82,32,'#2c3038'):a.n.startsWith('deskZ')?r('screen',a.x+a.w/2-27,a.z+6,54,3,82,32,'#2c3038'):r('screen',a.x+6,a.z+a.d/2-27,3,54,82,32,'#2c3038'));}
+    else if(a.n.startsWith('chair')){mesh(r('seat',a.x,a.z,a.w,a.d,45,7,a.c));mesh(a.n.startsWith('chairS')?r('back',a.x+3,a.z,a.w-6,5,52,48,a.c):a.n.startsWith('chairZ')?r('back',a.x+3,a.z+a.d-5,a.w-6,5,52,48,a.c):r('back',a.x+a.w-5,a.z+3,5,a.d-6,52,48,a.c));mesh(r('post',a.x+20,a.z+20,8,8,0,45,'#cdbf9f'));}
     else mesh(a)});
   draw();
 }
