@@ -21,6 +21,7 @@ nav button[aria-selected="true"]{color:#26221f;border-color:#d9718c}
 #stage{position:relative;flex:1;min-width:0;min-height:0;background:#ebe7e3}
 canvas{display:block;touch-action:none}
 .views{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;padding:4px;background:#fff;border-radius:999px;box-shadow:0 2px 10px #0002}
+#second{position:absolute;left:12px;bottom:64px;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:0 2px 10px #0002;font-size:13px;z-index:1}
 .views button{min-height:36px;padding:0 14px;border-radius:999px;font-size:13px}
 .views button:hover{background:#f6edef}
 aside{width:360px;overflow:auto;padding:20px;background:#fff;border-left:1px solid #e8e2dc}
@@ -55,7 +56,7 @@ label input{width:20px;height:20px;accent-color:#d9718c;flex:none}
 <body>
 <header><h1>Bedroom 3 Studio</h1><nav id="tabs"></nav></header>
 <main class="page on" id="p-design">
-  <div id="stage"><div class="views"><button id="angle">3D</button><button id="top">Top</button><button id="door">Doorway</button><button id="desks">Desks</button><button id="stand">Stand</button><button id="second">Show desk 2</button></div></div>
+  <div id="stage"><button id="second">Hide desk 2</button><div class="views"><button id="angle">3D</button><button id="top">Top</button><button id="door">Doorway</button><button id="desks">Desks</button><button id="stand">Stand</button></div></div>
   <aside><h2>1 · Layout</h2><div id="layouts"></div><h2 style="margin-top:22px">2 · Wardrobe</h2><div class="toggles"><button id="inside">See inside</button><button id="focus">Focus wardrobe</button></div><div class="toggles" style="margin-top:-14px"><button id="end"></button></div><div id="wardrobes"></div></aside>
 </main>
 <section class="page doc" id="p-shop"><div id="shop"></div></section>
@@ -297,13 +298,14 @@ function corner(g) {
 }
 g = layouts.A2;
 bed(g, 66, 187, 'right');
-desk(g, 33, 470, 120, 60); desk(g, 154, 470, 120, 60);
-chair(g, 106, 433, '-z'); chair(g, 196, 433, '-z');
+const twoA = new T.Group(); g.add(twoA);
+desk(g, 33, 470, 120, 60); desk(twoA, 154, 470, 120, 60);
+chair(g, 106, 433, '-z'); chair(twoA, 196, 433, '-z');
 drawers(g, 34, 471); yarnCupboard(g, 237, 471);
 setup(g, 33, 470, 120, 60, '-z', '#8ec5e8');
-printer(g, 235, 496);
+printer(twoA, 235, 496);
 tower(g, 16, 492); toy(g, 196, 253, '#b98a62', 'round', -1); toy(g, 190, 286, '#ffffff', 'long', -1);
-variant('A2', 'now'); sewing(v, 190, 495); wardrobe(v, 155, 0, '+z'); wardrobe(v, 215, 0, '+z');
+variant('A2', 'now'); const sew = new T.Group(); v.add(sew); sewing(sew, 190, 495); wardrobe(v, 155, 0, '+z'); wardrobe(v, 215, 0, '+z');
 dryer(v);
 box(v, 112, 36, 30, 30, 41, 5, '#f1e6cb'); [[2,2],[25,2],[2,25],[25,25]].forEach(p => box(v, 112+p[0], 36+p[1], 3, 3, 0, 41, '#cdbf9f'));
 box(v, 153.5, 39, 1.5, 20, 60, 90, '#cdbf9f'); box(v, 152.8, 41, .7, 16, 63, 84, '#cfe3ee');
@@ -315,7 +317,7 @@ const deskB = new T.Group(), deskF = new T.Group(); g.add(deskB, deskF);
 g = deskB;
 desk(g, 0, 105, 60, 120);
 // sit-stand desk: the top group moves up; a low drawer unit on castors stays on the floor underneath
-const second = new T.Group(); deskB.add(second); second.visible = false; // hidden for now
+const second = new T.Group(); deskB.add(second); 
 const lift = new T.Group(); second.add(lift);
 box(lift, 0, 230, 60, 120, 72, 3, WOOD);
 [240, 334].forEach(z => { box(second, 5, z, 50, 7, 0, 3, '#f2f2f0'); box(second, 24, z, 9, 7, 3, 62, '#f2f2f0'); box(lift, 25.5, z+1.5, 6, 4, 34, 38, '#dcdcda'); });
@@ -329,7 +331,8 @@ setup(g, 0, 105, 60, 120, '+x', '#b9a7e0'); setup(lift, 0, 230, 60, 120, '+x', '
 tower(g, 16, 338); toy(bedB, 196, 430, '#b98a62', 'round', -1); toy(bedB, 190, 463, '#ffffff', 'long', -1);
 // Feng Shui: two 100 x 60 desks, HELMER under the first
 g = deskF;
-[90, 190].forEach((z, i) => { desk(g, 0, z, 60, 100); chair(g, 97, z+50, '+x'); setup(g, 0, z, 60, 100, '+x', i ? '#8ec5e8' : '#b9a7e0'); });
+const twoF = new T.Group(); g.add(twoF);
+[90, 190].forEach((z, i) => { const d = i ? twoF : g; desk(d, 0, z, 60, 100); chair(d, 97, z+50, '+x'); setup(d, 0, z, 60, 100, '+x', i ? '#8ec5e8' : '#b9a7e0'); });
 box(g, 8, 93, 44, 28, 4, 65, '#f4f3ef');
 for (let y = 6; y < 66; y += 10) { box(g, 52, 94, 1, 26, y, 9, '#ffffff'); box(g, 53, 102, 1, 10, y+6, 1.5, '#8a9199'); }
 tower(g, 16, 310);
@@ -451,8 +454,8 @@ let extra = true;
 const whiteUnit = c => c.id === 'flisberget' || c.id === 'forsand';
 
 // ---- state ----
-let layout = 'B', picks = {A2:'now', B:'250', F:'250'}, inside = false, focus = false;
-try { const s = JSON.parse(localStorage.getItem('studio2')); if (LAYOUTS[s.layout]) { layout = s.layout; Object.assign(picks, s.picks); extra = s.extra !== false; } } catch (e) {}
+let two = true, layout = 'B', picks = {A2:'now', B:'250', F:'250'}, inside = false, focus = false;
+try { const s = JSON.parse(localStorage.getItem('studio2')); if (LAYOUTS[s.layout]) { layout = s.layout; Object.assign(picks, s.picks); extra = s.extra !== false; two = s.two !== false; } } catch (e) {}
 const room = () => layout === 'A2' ? 'A2' : 'B';
 const choice = () => CHOICES.find(c => c.id === picks[layout] && c.fits.includes(room())) || CHOICES.find(c => c.fits.includes(room()));
 
@@ -516,14 +519,14 @@ function shop() {
   }
   if (layout === 'A2') {
     add(link(IKEA + 'p/lagkapten-alex-desk-white-s09416820', 'LAGKAPTEN / ALEX desk'), '120 × 60, with drawers', 168.9);
-    add(link(IKEA + 'p/alex-storage-unit-white-30563753', 'ALEX cupboard with door'), 'For yarn, under the second desk', 89.9);
-    add('Tabletop and legs', 'For the second desk, 120 × 60', null);
+    add(link(IKEA + 'p/alex-storage-unit-white-30563753', 'ALEX cupboard with door'), 'For yarn', 89.9);
+    if (two) add('Tabletop and legs', 'For the second desk, 120 × 60', null);
     if (c.id === 'now') add('Stool, mirror and hairdryer holder', 'By the door', null);
   } else if (layout === 'F') {
-    add('Desk, 100 × 60, × 2', 'Both along the desk wall', null);
+    add('Desk, 100 × 60' + (two ? ', × 2' : ''), 'Along the desk wall', null);
     add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under desk 1', 69.9);
   } else {
-    if (second.visible) add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
+    if (two) add(link('https://elservicecentre.com/standing-desk', 'Vival sit-stand desk (dual motor)'), '120 × 60, height 72 to 120 cm', 289);
     add(link(IKEA + 'p/helmer-drawer-unit-on-castors-white-90251046', 'HELMER drawers on castors'), '28 wide × 44 deep × 69 cm, under your 120 cm table', 69.9);
   }
   add('Curtains and ceiling track', 'Floor to ceiling, full window wall. Measure width and height first', null);
@@ -539,9 +542,9 @@ function refresh() {
   const c = choice(); picks[layout] = c.id;
   for (const k in layouts) layouts[k].visible = k === room();
   bedB.visible = deskB.visible = layout !== 'F'; bedF.visible = deskF.visible = layout === 'F';
-  $('stand').style.display = layout === 'B' && second.visible ? '' : 'none';
-  $('second').style.display = layout === 'B' ? '' : 'none';
-  $('second').textContent = second.visible ? 'Hide desk 2' : 'Show desk 2';
+  second.visible = twoA.visible = twoF.visible = sew.visible = two;
+  $('stand').style.display = layout === 'B' && two ? '' : 'none';
+    $('second').textContent = two ? 'Hide desk 2' : 'Show desk 2';
   for (const id in variants[room()]) variants[room()][id].visible = id === c.id;
   for (const id in doorsOf) doorsOf[id].visible = !inside;
   for (const id in unitOf) unitOf[id].visible = extra;
@@ -550,7 +553,7 @@ function refresh() {
   $('end').textContent = 'End unit for worn clothes' + (can ? ' · +$' + (whiteUnit(c) ? 100 : 110) : ' (PAX 250 only)');
   $('inside').disabled = !c.frames; $('inside').setAttribute('aria-pressed', inside && !!c.frames);
   $('focus').setAttribute('aria-pressed', focus);
-  try { localStorage.setItem('studio2', JSON.stringify({layout, picks, extra})); } catch (e) {}
+  try { localStorage.setItem('studio2', JSON.stringify({layout, picks, extra, two})); } catch (e) {}
   cards(); shop(); paint(); place();
 }
 const CHECKS = [
@@ -576,7 +579,7 @@ TABS.forEach(([id, name], i) => {
 $('inside').onclick = () => { inside = !inside; if (inside) set({theta:-1.05, phi:1.08, r:620}); refresh(); };
 $('focus').onclick = () => { focus = !focus; refresh(); };
 $('end').onclick = () => { extra = !extra; refresh(); };
-$('second').onclick = () => { second.visible = !second.visible; refresh(); };
+$('second').onclick = () => { two = !two; refresh(); };
 let standing = false;
 $('stand').onclick = () => { standing = !standing; lift.position.y = standing ? 38 : 0; $('stand').textContent = standing ? 'Sit' : 'Stand'; place(); };
 $('angle').onclick = () => (target.set(0, 40, 0), set({theta:0.45, phi:0.72, r:900}));
